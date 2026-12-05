@@ -19,6 +19,11 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Setup Gradle 8.5
+        uses: gradle/actions-gradle7@v2
+        with:
+          gradle-version: '8.5'
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -26,7 +31,7 @@ jobs:
           flutter-version: '3.19.0'
 
       - name: Install Dependencies
-        run: |
+        run: |-
           flutter clean
           flutter pub get
 
@@ -35,7 +40,7 @@ jobs:
         run: flutter pub run flutter_launcher_icons:main
 
       - name: Build Release APK
-        run: flutter build apk --release
+        run: flutter build apk --release --target-platform android-arm64
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
