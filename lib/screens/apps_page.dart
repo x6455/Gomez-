@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:telebirrbybr7/screens/bank_amount_page.dart';
+import 'package:telebirrbybr7/services/scan_account_storage.dart';
+import 'package:telebirrbybr7/services/telebirr_account_storage.dart';
 
 class AppsPage extends StatefulWidget {
   const AppsPage({super.key});
@@ -20,7 +22,11 @@ class _AppsPageState extends State<AppsPage> {
   final TextEditingController _phoneController = TextEditingController();
 
   String selectedBankName = '';
+  List<SavedScanAccount> _savedScanAccounts = [];
   bool _isLoading = false;
+  bool _isLoadingAccounts = true;
+  bool _isUpdatingActiveAccount = false;
+  String? _scanAccountsError;
   bool _isTelebirrTransfer = false; // Toggle state
 
   @override
@@ -32,52 +38,143 @@ class _AppsPageState extends State<AppsPage> {
   // Load data from storage
   Future<void> _loadSavedAccount() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _nameController.text = prefs.getString('saved_name') ?? '';
-      _accountController.text = prefs.getString('saved_account') ?? '';
-      selectedBankName = prefs.getString('saved_bank') ?? '';
-    });
+    try {
+      final accounts = await ScanAccountStorage.load();
+      final telebirrAccounts = await TelebirrAccountStorage.load();
+      if (!mounted) return;
+      setState(() {
+        _savedScanAccounts = accounts;
+        _isLoadingAccounts = false;
+        if (telebirrAccounts.isNotEmpty) {
+          _firstNameController.text = telebirrAccounts.first.firstName;
+          _fullNameController.text = telebirrAccounts.first.fullName;
+          _phoneController.text = telebirrAccounts.first.phoneNumber;
+        } else {
+          _firstNameController.text =
+              prefs.getString('saved_telebirr_first_name') ?? '';
+          _fullNameController.text =
+              prefs.getString('saved_telebirr_full_name') ?? '';
+          _phoneController.text = prefs.getString('saved_telebirr_phone') ?? '';
+        }
+      });
+    } on FormatException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _scanAccountsError =
+            'Could not load saved scan-pay accounts: ${error.message}';
+        _isLoadingAccounts = false;
+        _firstNameController.text =
+            prefs.getString('saved_telebirr_first_name') ?? '';
+        _fullNameController.text =
+            prefs.getString('saved_telebirr_full_name') ?? '';
+        _phoneController.text = prefs.getString('saved_telebirr_phone') ?? '';
+      });
+    }
   }
 
   // Save data to storage
   Future<void> _saveAccount() async {
-    if (_nameController.text.isEmpty || _accountController.text.isEmpty) {
+    final name = _nameController.text.trim();
+    final number = _accountController.text.trim();
+    if (name.isEmpty || number.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Please fill in all fields")),
       );
       return;
     }
 
-    setState(() => _isLoading = true);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('saved_name', _nameController.text);
-    await prefs.setString('saved_account', _accountController.text);
-    await prefs.setString('saved_bank', selectedBankName);
-    setState(() => _isLoading = false);
-
-    if (mounted) {
+    if (_scanAccountsError != null || _isLoadingAccounts) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Account details saved successfully!")),
+        const SnackBar(content: Text("Saved accounts are not ready yet")),
       );
+      return;
+    }
+
+    setState(() => _isLoading = true);
+    final updatedAccounts = [
+      ..._savedScanAccounts,
+      SavedScanAccount(
+        name: name,
+        number: number,
+        bankName: selectedBankName,
+        isActive: _savedScanAccounts.isEmpty,
+      ),
+    ];
+
+    try {
+      final saved = await ScanAccountStorage.save(updatedAccounts);
+      if (!mounted) return;
+      if (!saved) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Could not save account details")),
+        );
+        return;
+      }
+
+      setState(() {
+        _savedScanAccounts = updatedAccounts;
+        _nameController.clear();
+        _accountController.clear();
+        selectedBankName = '';
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Account saved successfully!")),
+      );
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
-  /// SCAN TRANSFER: Direct route straight into BankAmountPage bypassing scanner camera screen
-  Future<void> _bypassQRAndNavigate() async {
-    final prefs = await SharedPreferences.getInstance();
-    String savedName = prefs.getString('saved_name') ?? 'No Name Saved';
-    String savedAccount = prefs.getString('saved_account') ?? '0000000000';
-    String savedBank = prefs.getString('saved_bank') ?? '';
+  SavedScanAccount? get _activeScanAccount {
+    for (final account in _savedScanAccounts) {
+      if (account.isActive) return account;
+    }
+    return null;
+  }
 
-    if (!mounted) return;
+  Future<void> _activateScanAccount(int selectedIndex) async {
+    if (_isUpdatingActiveAccount) return;
+    final updatedAccounts = [
+      for (var index = 0; index < _savedScanAccounts.length; index++)
+        _savedScanAccounts[index].copyWith(isActive: index == selectedIndex),
+    ];
+
+    setState(() => _isUpdatingActiveAccount = true);
+    try {
+      final saved = await ScanAccountStorage.save(updatedAccounts);
+      if (!mounted) return;
+      if (!saved) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Could not update active account")),
+        );
+        return;
+      }
+      setState(() => _savedScanAccounts = updatedAccounts);
+    } finally {
+      if (mounted) setState(() => _isUpdatingActiveAccount = false);
+    }
+  }
+
+  /// SCAN TRANSFER: Use the selected scan-pay account.
+  void _bypassQRAndNavigate() {
+    final account = _activeScanAccount;
+    if (account == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(_scanAccountsError ??
+              "Save a scan-pay account and set it active first"),
+        ),
+      );
+      return;
+    }
 
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => BankAmountPage(
-          accountName: savedName,
-          accountNumber: savedAccount,
-          bankName: savedBank,
+          accountName: account.name,
+          accountNumber: account.number,
+          bankName: account.bankName,
           isFromQr: true,
           isTelebirrTransfer: false,
         ),
@@ -94,6 +191,13 @@ class _AppsPageState extends State<AppsPage> {
       );
       return;
     }
+
+    final account = SavedTelebirrAccount(
+      firstName: _firstNameController.text.trim(),
+      fullName: _fullNameController.text.trim(),
+      phoneNumber: _phoneController.text.trim(),
+    );
+    await TelebirrAccountStorage.saveOrUpdate(account);
 
     if (!mounted) return;
 
@@ -402,7 +506,11 @@ class _AppsPageState extends State<AppsPage> {
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
-                  onPressed: _isLoading ? null : _saveAccount,
+                  onPressed: _isLoading ||
+                          _isLoadingAccounts ||
+                          _scanAccountsError != null
+                      ? null
+                      : _saveAccount,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: telebirrGreen,
                     shape: RoundedRectangleBorder(
@@ -417,13 +525,18 @@ class _AppsPageState extends State<AppsPage> {
                 ),
               ),
 
+              const SizedBox(height: 20),
+              _buildSavedScanAccounts(),
+
               const SizedBox(height: 16),
 
               SizedBox(
                 width: double.infinity,
                 height: 50,
                 child: OutlinedButton.icon(
-                  onPressed: _bypassQRAndNavigate,
+                  onPressed: _isLoadingAccounts || _isUpdatingActiveAccount
+                      ? null
+                      : _bypassQRAndNavigate,
                   style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: telebirrGreen, width: 1.5),
                     shape: RoundedRectangleBorder(
@@ -440,6 +553,81 @@ class _AppsPageState extends State<AppsPage> {
             ],
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildSavedScanAccounts() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          "Saved Scan-Pay Accounts",
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: Colors.grey.shade300),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: _isLoadingAccounts
+              ? const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              : _scanAccountsError != null
+                  ? Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(
+                        _scanAccountsError!,
+                        style: const TextStyle(color: Colors.red),
+                      ),
+                    )
+                  : _savedScanAccounts.isEmpty
+                      ? const Padding(
+                          padding: EdgeInsets.all(16),
+                          child: Text("No scan-pay accounts saved yet."),
+                        )
+                      : Column(
+                          children: [
+                            for (var index = 0;
+                                index < _savedScanAccounts.length;
+                                index++) ...[
+                              if (index > 0) const Divider(height: 1),
+                              _buildSavedScanAccountTile(
+                                _savedScanAccounts[index],
+                                index,
+                              ),
+                            ],
+                          ],
+                        ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSavedScanAccountTile(
+    SavedScanAccount account,
+    int index,
+  ) {
+    return ListTile(
+      title: Text(account.name),
+      subtitle: Text(
+        "${account.bankName.isEmpty ? 'No bank selected' : account.bankName}\n"
+        "${account.number}",
+      ),
+      isThreeLine: true,
+      trailing: Switch(
+        value: account.isActive,
+        activeThumbColor: const Color.fromRGBO(141, 199, 63, 1),
+        onChanged: _isUpdatingActiveAccount
+            ? null
+            : (isActive) {
+                if (isActive) _activateScanAccount(index);
+              },
       ),
     );
   }

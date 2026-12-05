@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:carousel_slider/carousel_slider.dart';
-import 'dart:async';
+import 'package:telebirrbybr7/screens/bank_amount_page.dart';
+import 'package:telebirrbybr7/services/telebirr_account_storage.dart';
 
 class IndividualTransferPage extends StatefulWidget {
   const IndividualTransferPage({super.key});
@@ -19,9 +20,10 @@ class _IndividualTransferPageState extends State<IndividualTransferPage> {
   ];
 
   final TextEditingController _numberController = TextEditingController();
+  List<SavedTelebirrAccount> _savedAccounts = [];
   bool _isButtonEnabled = false;
-  bool _isLoading = false;
-  bool _showSystemBusy = false; // ✅ New state for system busy overlay
+  bool _isLoadingAccounts = true;
+  String? _accountsError;
 
   final FocusNode _focusNode = FocusNode();
 
@@ -29,6 +31,24 @@ class _IndividualTransferPageState extends State<IndividualTransferPage> {
   void initState() {
     super.initState();
     _numberController.addListener(_checkInput);
+    _loadSavedAccounts();
+  }
+
+  Future<void> _loadSavedAccounts() async {
+    try {
+      final accounts = await TelebirrAccountStorage.load();
+      if (!mounted) return;
+      setState(() {
+        _savedAccounts = accounts;
+        _isLoadingAccounts = false;
+      });
+    } on FormatException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _accountsError = 'Could not load saved contacts: ${error.message}';
+        _isLoadingAccounts = false;
+      });
+    }
   }
 
   void _checkInput() {
@@ -37,30 +57,44 @@ class _IndividualTransferPageState extends State<IndividualTransferPage> {
     });
   }
 
-  Future<void> _handleNext() async {
-    if (_isLoading) return;
-
-    // ✅ Start loading
-    setState(() => _isLoading = true);
-
-    await Future.delayed(const Duration(seconds: 3));
-
-    if (mounted) {
-      // ✅ Hide loading and show system busy message
-      setState(() {
-        _isLoading = false;
-        _showSystemBusy = true;
-      });
+  void _handleNext() {
+    final number = _numberController.text.trim();
+    SavedTelebirrAccount? savedAccount;
+    final normalizedNumber = TelebirrAccountStorage.normalizePhone(number);
+    for (final account in _savedAccounts) {
+      if (TelebirrAccountStorage.normalizePhone(account.phoneNumber) ==
+          normalizedNumber) {
+        savedAccount = account;
+        break;
+      }
     }
+    final name = savedAccount?.firstName ?? 'Individual';
+    final fullName = savedAccount?.fullName ?? '';
+    _openTransfer(
+      name: name,
+      fullName: fullName,
+      number: number,
+    );
+  }
 
-    // ✅ Wait 3 seconds then hide the system busy message
-    await Future.delayed(const Duration(seconds: 3));
-
-    if (mounted) {
-      setState(() => _showSystemBusy = false);
-    }
-
-    _focusNode.requestFocus();
+  void _openTransfer({
+    required String name,
+    required String fullName,
+    required String number,
+  }) {
+    _focusNode.unfocus();
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => BankAmountPage(
+          accountName: name,
+          accountNumber: number,
+          bankName: fullName.isEmpty ? name : fullName,
+          isFromQr: false,
+          isTelebirrTransfer: true,
+        ),
+      ),
+    );
   }
 
   @override
@@ -235,9 +269,7 @@ class _IndividualTransferPageState extends State<IndividualTransferPage> {
                           width: double.infinity,
                           height: 50,
                           child: ElevatedButton(
-                            onPressed: (_isButtonEnabled && !_isLoading)
-                                ? _handleNext
-                                : null,
+                            onPressed: _isButtonEnabled ? _handleNext : null,
                             style: ElevatedButton.styleFrom(
                               backgroundColor:
                                   const Color.fromRGBO(2, 135, 208, 1),
@@ -272,32 +304,6 @@ class _IndividualTransferPageState extends State<IndividualTransferPage> {
                           style: TextStyle(
                               fontSize: 16, fontWeight: FontWeight.normal),
                         ),
-                        GestureDetector(
-                          onTap: () {
-                            showDialog(
-                              context: context,
-                              builder: (context) => AlertDialog(
-                                title: const Text('Clear Recents'),
-                                content:
-                                    const Text('Remove all recent contacts?'),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(context),
-                                    child: const Text('Cancel'),
-                                  ),
-                                  TextButton(
-                                    onPressed: () {
-                                      Navigator.pop(context);
-                                    },
-                                    child: const Text('Clear'),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                          child:
-                              Icon(LucideIcons.trash2, color: Colors.grey[400]),
-                        ),
                       ],
                     ),
                   ),
@@ -310,97 +316,52 @@ class _IndividualTransferPageState extends State<IndividualTransferPage> {
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Column(
-                        children: [
-                          _buildRecentTile("Hewan", Colors.amber),
-                          _buildDivider(),
-                          _buildRecentTile("TEWABE", Colors.amber),
-                          _buildDivider(),
-                          _buildRecentTile("Abera", Colors.amber),
-                          _buildDivider(),
-                          _buildRecentTile("Biruk", Colors.amber),
-                          _buildDivider(),
-                          _buildRecentTile("Meron", Colors.amber),
-                          _buildDivider(),
-                          _buildRecentTile("Natnael", Colors.amber),
-                          _buildDivider(),
-                          _buildRecentTile("Samirawit", Colors.amber),
-                          _buildDivider(),
-                          _buildRecentTile("Yonas", Colors.amber),
-                        ],
-                      ),
+                      child: _buildSavedAccounts(),
                     ),
                   ),
                 ],
               ),
             ),
           ),
-
-          /// ✅ LOADER OVERLAY (NO UI SHIFT)
-          if (_isLoading)
-            Container(
-              color: Colors.black.withValues(alpha: 0.1),
-              child: Center(
-                child: Container(
-                  width: 100,
-                  height: 100,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  alignment: Alignment.center,
-                  child: Image.asset(
-                    'images/loading.gif',
-                    width: 50,
-                    height: 50,
-                  ),
-                ),
-              ),
-            ),
-
-          /// ✅ SYSTEM BUSY OVERLAY
-          if (_showSystemBusy)
-            Container(
-              color: Colors.black.withValues(alpha: 0.1),
-              child: Center(
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.1),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        LucideIcons.circleAlert,
-                        color: Colors.grey[700],
-                        size: 24,
-                      ),
-                      const SizedBox(width: 12),
-                      Text(
-                        'System busy, please try again later.',
-                        style: TextStyle(
-                          color: Colors.grey[700],
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
         ],
       ),
+    );
+  }
+
+  Widget _buildSavedAccounts() {
+    if (_isLoadingAccounts) {
+      return const Padding(
+        padding: EdgeInsets.all(20),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (_accountsError != null) {
+      return Padding(
+        padding: const EdgeInsets.all(16),
+        child: Text(
+          _accountsError!,
+          style: const TextStyle(color: Colors.red),
+        ),
+      );
+    }
+
+    if (_savedAccounts.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.all(16),
+        child: Text(
+          'No saved Telebirr accounts. Add one in Apps first.',
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        for (var index = 0; index < _savedAccounts.length; index++) ...[
+          if (index > 0) _buildDivider(),
+          _buildRecentTile(_savedAccounts[index]),
+        ],
+      ],
     );
   }
 
@@ -415,18 +376,21 @@ class _IndividualTransferPageState extends State<IndividualTransferPage> {
     );
   }
 
-  Widget _buildRecentTile(String name, Color avatarColor) {
+  Widget _buildRecentTile(SavedTelebirrAccount account) {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      leading: CircleAvatar(
-        backgroundColor: avatarColor,
-        child: const Icon(LucideIcons.user, color: Colors.white),
+      leading: const CircleAvatar(
+        backgroundColor: Colors.amber,
+        child: Icon(LucideIcons.user, color: Colors.white),
       ),
-      title: Text(name, style: const TextStyle(fontSize: 15)),
+      title: Text(account.firstName, style: const TextStyle(fontSize: 15)),
+      subtitle: Text(account.phoneNumber),
       trailing: const Icon(LucideIcons.chevronRight, color: Colors.grey),
-      onTap: () {
-        _focusNode.requestFocus();
-      },
+      onTap: () => _openTransfer(
+        name: account.firstName,
+        fullName: account.fullName,
+        number: account.phoneNumber,
+      ),
     );
   }
 }

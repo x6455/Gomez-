@@ -23,3 +23,5 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+.stfolder/syncthing-folder-931f22.txt
+.stignore

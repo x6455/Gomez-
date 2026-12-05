@@ -270,17 +270,14 @@ class _EngagePageState extends State<EngagePage> {
       }
 
       // fallback
-      String? outputFile = await FilePicker.platform.saveFile(
+      final Uri? outputFile = await FilePicker.saveFile(
         dialogTitle: 'Save backup',
         fileName: 'engage_backup_${DateTime.now().millisecondsSinceEpoch}.json',
-        type: FileType.custom,
-        allowedExtensions: ['json'],
+        bytes: utf8.encode(jsonContent),
+        mimeType: 'application/json',
       );
 
       if (outputFile != null) {
-        final file = File(outputFile);
-        await file.writeAsString(jsonContent);
-
         setState(() {
           _successMessage = "✓ Backup saved successfully";
         });
@@ -316,13 +313,13 @@ class _EngagePageState extends State<EngagePage> {
         return;
       }
 
-      FilePickerResult? result = await FilePicker.platform.pickFiles(
+      final List<PlatformFile> result = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['json'],
       );
 
-      if (result != null && result.files.single.path != null) {
-        File file = File(result.files.single.path!);
+      if (result.isNotEmpty && result.single.path != null) {
+        File file = File(result.single.path!);
 
         String content = await file.readAsString();
         List decoded = json.decode(content);

@@ -10,6 +10,14 @@ subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
 }
 subprojects {
+    plugins.withId("com.android.library") {
+        if (project.name == "telephony") {
+            project.extensions.getByName("android").namespace =
+                    "com.shounakmulay.telephony"
+        }
+    }
+}
+subprojects {
     project.evaluationDependsOn(':app')
 }
 

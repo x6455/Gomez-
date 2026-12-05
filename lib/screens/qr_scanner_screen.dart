@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:telebirrbybr7/screens/bank_amount_page.dart';
+import 'package:telebirrbybr7/services/scan_account_storage.dart';
 
 class QRScannerScreen extends StatefulWidget {
   const QRScannerScreen({super.key});
@@ -42,22 +42,28 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
     // 1. Wait for 4 seconds as requested
     await Future.delayed(const Duration(seconds: 4));
 
-    // 2. Access the data saved from the Apps Page
-    final prefs = await SharedPreferences.getInstance();
-    String savedName = prefs.getString('saved_name') ?? 'No Name Saved';
-    String savedAccount = prefs.getString('saved_account') ?? '0000000000';
-    String savedBank = prefs.getString('saved_bank') ?? '';
+    // 2. Access the active account saved from the Apps Page
+    final account = await ScanAccountStorage.loadActive();
 
     if (!mounted) return;
+    if (account == null) {
+      setState(() => isProcessing = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Save a scan-pay account and set it active first"),
+        ),
+      );
+      return;
+    }
 
     // 3. Proceed to BankAmountPage with the saved data and flag active
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
         builder: (context) => BankAmountPage(
-          accountName: savedName,
-          accountNumber: savedAccount,
-          bankName: savedBank,
+          accountName: account.name,
+          accountNumber: account.number,
+          bankName: account.bankName,
           isFromQr: true, // <-- Added parameter to trigger custom receipt flow
         ),
       ),
