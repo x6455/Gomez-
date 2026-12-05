@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'transaction_history_page.dart';
 
 class TransactionDetails extends StatefulWidget {
@@ -20,7 +21,7 @@ class _TransactionDetailsState extends State<TransactionDetails> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.black.withOpacity(0.1), // light gray overlay feel
+      barrierColor: Colors.black.withValues(alpha: 0.1), // light gray overlay feel
       builder: (_) => Center(
         child: Material(
           color: Colors.transparent,
@@ -75,7 +76,7 @@ class _TransactionDetailsState extends State<TransactionDetails> {
           ),
           SizedBox(width: 4),
           Icon(
-            Icons.keyboard_arrow_right_rounded,
+            LucideIcons.chevronRight,
             color: Color.fromRGBO(19, 132, 185, 1),
             size: 24,
           ),

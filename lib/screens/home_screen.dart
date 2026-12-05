@@ -1,6 +1,6 @@
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:marquee/marquee.dart';
 import 'package:telebirrbybr7/constants.dart';
@@ -25,91 +25,91 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: const Color.fromRGBO(245, 245, 245, 1),
       appBar: AppBar(
-  // REDUCED HEIGHT: Setting toolbarHeight to 45 (Standard is 56)
-  toolbarHeight: 40, 
-  systemOverlayStyle: const SystemUiOverlayStyle(
-    statusBarColor: Color.fromRGBO(140, 199, 63, 1),
-    statusBarIconBrightness: Brightness.dark,
-  ),
-  backgroundColor: Colors.white,
-  elevation: 0, // Optional: flattens the bar for a cleaner look
-  title: Row(
-    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-    children: [
-      Image.asset(
-        'images/ethio.png',
-        width: 80, // Reduced from 100 to fit the shorter bar
+        // REDUCED HEIGHT: Setting toolbarHeight to 45 (Standard is 56)
+        toolbarHeight: 40,
+        systemOverlayStyle: const SystemUiOverlayStyle(
+          statusBarColor: Color.fromRGBO(140, 199, 63, 1),
+          statusBarIconBrightness: Brightness.dark,
+        ),
+        backgroundColor: Colors.white,
+        elevation: 0, // Optional: flattens the bar for a cleaner look
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Image.asset(
+              'images/ethio.png',
+              width: 80, // Reduced from 100 to fit the shorter bar
+            ),
+            Image.asset(
+              'images/telebirr.png',
+              width: 50, // Reduced from 60 to fit the shorter bar
+            )
+          ],
+        ),
       ),
-      Image.asset(
-        'images/telebirr.png',
-        width: 50, // Reduced from 60 to fit the shorter bar
-      )
-    ],
-  ),
-),
-
       body: Column(
         children: [
           Stack(
             children: [
               Container(
-  height: 220,
-  width: double.infinity,
-  decoration: const BoxDecoration(
-    image: DecorationImage(
-      image: AssetImage('images/Bg1.png'),
-      fit: BoxFit.cover,
-    ),
-  ),
-  child: Container(
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: const [
-              UserIntroduction(),
-              NotificationArea(),
-            ],
-          ),
-
-          Transform.translate(
-  offset: const Offset(0, -1),
-  child: Column(
-    children: [
-      BalanceInfo(
-        label: 'Balance (ETB) ',
-        balanceFontSize: 25,
-        labelFontSize: 17,
-      ),
-       const SizedBox(height: 12),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          BalanceInfo(
-            label: 'Endekise (ETB) ',
-            balanceFontSize: 11,
-            labelFontSize: 17,
-            crossAxisAlignment: CrossAxisAlignment.start,
-          ),
-          BalanceInfo(
-            label: 'Reward (ETB) ',
-            balanceFontSize: 11,
-            labelFontSize: 17,
-            crossAxisAlignment: CrossAxisAlignment.start,
-          ),
-        ],
-      ),
-    ],
-  ),
-),
-
-        ],
-      ),
-    ),
-  ), 
-),
+                height: 220,
+                width: double.infinity,
+                decoration: const BoxDecoration(
+                  image: DecorationImage(
+                    image: AssetImage('images/Bg1.png'),
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                child: Container(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: const [
+                            UserIntroduction(),
+                            NotificationArea(),
+                          ],
+                        ),
+                        Transform.translate(
+                          offset: const Offset(0, -1),
+                          child: Column(
+                            children: [
+                              BalanceInfo(
+                                label: 'Balance (ETB) ',
+                                balanceFontSize: 25,
+                                labelFontSize: 17,
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  BalanceInfo(
+                                    label: 'Endekise (ETB) ',
+                                    balanceFontSize: 11,
+                                    labelFontSize: 17,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                  ),
+                                  BalanceInfo(
+                                    label: 'Reward (ETB) ',
+                                    balanceFontSize: 11,
+                                    labelFontSize: 17,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
               Positioned(
                 bottom: 0,
                 child: Container(
@@ -150,39 +150,42 @@ class _HomeScreenState extends State<HomeScreen> {
                       height: 15,
                     ),
                     CarouselSlider(
-  options: CarouselOptions(
-    autoPlay: true,
-    // CHANGED: 21/9 is taller than 39/9. Lowering the first number adds height.
-    aspectRatio: 30 / 9, 
-    // ADDED: 1.0 makes the banner take up the full width of the screen
-    viewportFraction: 0.9, 
-    onPageChanged: (index, reason) {
-      setState(() {
-        _currentIndex = index;
-      });
-    },
-  ),
-  items: carouselImages.map((image) {
-    return Builder(
-      builder: (BuildContext context) {
-        return Container(
-          width: MediaQuery.of(context).size.width,
-          // CHANGED: Reduced or removed margin to make it appear wider
-          margin: const EdgeInsets.symmetric(horizontal: 5.0), 
-          decoration: const BoxDecoration(color: Colors.transparent),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(8), // Optional: rounds the banner corners
-            child: FittedBox(
-              fit: BoxFit.fill, // Ensures the image stretches to fill the new size
-              child: image,
-            ),
-          ),
-        );
-      },
-    );
-  }).toList(),
-),
-
+                      options: CarouselOptions(
+                        autoPlay: true,
+                        // CHANGED: 21/9 is taller than 39/9. Lowering the first number adds height.
+                        aspectRatio: 30 / 9,
+                        // ADDED: 1.0 makes the banner take up the full width of the screen
+                        viewportFraction: 0.9,
+                        onPageChanged: (index, reason) {
+                          setState(() {
+                            _currentIndex = index;
+                          });
+                        },
+                      ),
+                      items: carouselImages.map((image) {
+                        return Builder(
+                          builder: (BuildContext context) {
+                            return Container(
+                              width: MediaQuery.of(context).size.width,
+                              // CHANGED: Reduced or removed margin to make it appear wider
+                              margin:
+                                  const EdgeInsets.symmetric(horizontal: 5.0),
+                              decoration: const BoxDecoration(
+                                  color: Colors.transparent),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(
+                                    8), // Optional: rounds the banner corners
+                                child: FittedBox(
+                                  fit: BoxFit
+                                      .fill, // Ensures the image stretches to fill the new size
+                                  child: image,
+                                ),
+                              ),
+                            );
+                          },
+                        );
+                      }).toList(),
+                    ),
                     ImageSliderIndicator(
                       carouselImages: carouselImages,
                       currentIndex: _currentIndex,
@@ -205,9 +208,6 @@ class _HomeScreenState extends State<HomeScreen> {
           )
         ],
       ),
-      
-            
-   
     );
   }
 }
@@ -225,8 +225,8 @@ class ImageSliderIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const color = Color.fromRGBO(141, 199, 63, 1);
-    const ringSize = 8.0;      // outer circle size
-    const innerDotSize = 4.0;   // inner dot size
+    const ringSize = 8.0; // outer circle size
+    const innerDotSize = 4.0; // inner dot size
 
     return Padding(
       padding: const EdgeInsets.only(top: 8.0),
@@ -284,7 +284,7 @@ class DropDownLang extends StatelessWidget {
         ),
       ),
       icon: const Icon(
-        Icons.arrow_drop_down,
+        LucideIcons.chevronDown,
         color: Colors.white,
         size: 20,
       ),

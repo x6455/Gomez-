@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:intl/intl.dart';
-import '../screens/transaction_detail_screen.dart';
 import '../screens/tx_detail2.dart';
-
 
 class TransactionRecordsPage extends StatefulWidget {
   const TransactionRecordsPage({super.key});
@@ -25,8 +24,9 @@ class _TransactionRecordsPageState extends State<TransactionRecordsPage> {
 
   Future<void> _loadTransactionHistory() async {
     final prefs = await SharedPreferences.getInstance();
-    final List<String> historyStrings = prefs.getStringList('sent_balances') ?? [];
-    
+    final List<String> historyStrings =
+        prefs.getStringList('sent_balances') ?? [];
+
     setState(() {
       _history = historyStrings
           .map((item) => jsonDecode(item) as Map<String, dynamic>)
@@ -51,13 +51,15 @@ class _TransactionRecordsPageState extends State<TransactionRecordsPage> {
         backgroundColor: canvasGray,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 20),
+          icon:
+              const Icon(LucideIcons.arrowLeft, color: Colors.black, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         titleSpacing: 0,
         title: const Text(
-          'Transaction History', 
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.w600, fontSize: 18),
+          'Transaction History',
+          style: TextStyle(
+              color: Colors.black, fontWeight: FontWeight.w600, fontSize: 18),
         ),
         actions: [
           // Authentic Mini-Program top right control capsule stack
@@ -65,18 +67,19 @@ class _TransactionRecordsPageState extends State<TransactionRecordsPage> {
             margin: const EdgeInsets.symmetric(vertical: 11, horizontal: 12),
             padding: const EdgeInsets.symmetric(horizontal: 10),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.9),
+              color: Colors.white.withValues(alpha: 0.9),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: Colors.grey.shade300, width: 0.8),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.more_horiz, color: Colors.black, size: 22),
+                const Icon(LucideIcons.ellipsis, color: Colors.black, size: 22),
                 const SizedBox(width: 10),
                 Container(width: 1, height: 14, color: Colors.grey.shade300),
                 const SizedBox(width: 10),
-                const Icon(Icons.radio_button_checked, color: Colors.black, size: 18),
+                const Icon(LucideIcons.circleDot,
+                    color: Colors.black, size: 18),
               ],
             ),
           )
@@ -93,13 +96,15 @@ class _TransactionRecordsPageState extends State<TransactionRecordsPage> {
                 const SizedBox(width: 10),
                 _buildCapsuleTab("Reward", false, telebirrGreen),
                 const Spacer(),
-                Icon(Icons.file_download_outlined, color: Colors.grey.shade600, size: 24),
+                Icon(LucideIcons.download,
+                    color: Colors.grey.shade600, size: 24),
                 const SizedBox(width: 14),
-                Icon(Icons.tune, color: Colors.grey.shade600, size: 22),
+                Icon(LucideIcons.slidersHorizontal,
+                    color: Colors.grey.shade600, size: 22),
               ],
             ),
           ),
-          
+
           // 2. Metrics Summary Panel
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -128,42 +133,45 @@ class _TransactionRecordsPageState extends State<TransactionRecordsPage> {
                 color: Colors.white,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
               ),
-              child: _isLoading 
-                ? const Center(child: CircularProgressIndicator(color: telebirrGreen))
-                : _history.isEmpty 
-                  ? const Center(child: Text("No records found", style: TextStyle(color: Colors.grey)))
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Left-aligned dynamic Month Header Row
-                        Padding(
-                          padding: const EdgeInsets.only(left: 18, top: 16, bottom: 4),
-                          child: Text(
-                            currentMonthName,
-                            style: const TextStyle(
-                              fontSize: 15, 
-                              fontWeight: FontWeight.w700, 
-                              color: Colors.black
+              child: _isLoading
+                  ? const Center(
+                      child: CircularProgressIndicator(color: telebirrGreen))
+                  : _history.isEmpty
+                      ? const Center(
+                          child: Text("No records found",
+                              style: TextStyle(color: Colors.grey)))
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Left-aligned dynamic Month Header Row
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                  left: 18, top: 16, bottom: 4),
+                              child: Text(
+                                currentMonthName,
+                                style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.black),
+                              ),
                             ),
-                          ),
-                        ),
-                        Expanded(
-                          child: ListView.separated(
-                            padding: EdgeInsets.zero,
-                            itemCount: _history.length,
-                            separatorBuilder: (context, index) => const Divider(
-                              height: 1, 
-                              color: Color(0xFFF2F2F2), 
-                              indent: 72, 
-                              endIndent: 16
+                            Expanded(
+                              child: ListView.separated(
+                                padding: EdgeInsets.zero,
+                                itemCount: _history.length,
+                                separatorBuilder: (context, index) =>
+                                    const Divider(
+                                        height: 1,
+                                        color: Color(0xFFF2F2F2),
+                                        indent: 72,
+                                        endIndent: 16),
+                                itemBuilder: (context, index) {
+                                  return _buildTransactionItem(_history[index]);
+                                },
+                              ),
                             ),
-                            itemBuilder: (context, index) {
-                              return _buildTransactionItem(_history[index]);
-                            },
-                          ),
+                          ],
                         ),
-                      ],
-                    ),
             ),
           ),
         ],
@@ -195,12 +203,13 @@ class _TransactionRecordsPageState extends State<TransactionRecordsPage> {
       children: [
         Text(
           label,
-          style: TextStyle(color: Colors.white.withOpacity(0.85), fontSize: 12),
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 12),
         ),
         const SizedBox(height: 5),
         Text(
           value,
-          style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+          style: const TextStyle(
+              color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
         ),
       ],
     );
@@ -222,16 +231,16 @@ class _TransactionRecordsPageState extends State<TransactionRecordsPage> {
     }
 
     // Inside your transaction item widget layout:
-return InkWell(
-  onTap: () {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => TxDetail2(txData: tx), // Maps straight to your new invoice-linked screen
-      ),
-    );
-  },
-  
+    return InkWell(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => TxDetail2(
+                txData: tx), // Maps straight to your new invoice-linked screen
+          ),
+        );
+      },
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
         child: ListTile(
@@ -239,23 +248,27 @@ return InkWell(
             width: 40,
             height: 40,
             decoration: const BoxDecoration(
-              color: Color(0xFF8DC73F), // Matching store green background token circular mask
+              color: Color(
+                  0xFF8DC73F), // Matching store green background token circular mask
               shape: BoxShape.circle,
             ),
             child: const Icon(
-              Icons.storefront_outlined,
+              LucideIcons.store,
               color: Colors.white,
               size: 22,
             ),
           ),
           title: const Text(
-            "Transfer Money", 
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w400, color: Color(0xFF222222)), 
+            "Transfer Money",
+            style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w400,
+                color: Color(0xFF222222)),
           ),
           subtitle: Padding(
             padding: const EdgeInsets.only(top: 4.0),
             child: Text(
-              formattedDateTime, 
+              formattedDateTime,
               style: const TextStyle(fontSize: 12, color: Color(0xFFB0B0B0)),
             ),
           ),

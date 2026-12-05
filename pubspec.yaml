@@ -13,11 +13,10 @@ dependencies:
   
 
   # UI & fonts
-  cupertino_icons: ^1.0.2
   text_scroll: ^0.2.0
   marquee: ^2.2.3
   google_fonts: ^6.1.0
-  font_awesome_flutter: ^10.6.0
+  lucide_icons_flutter: ^4.0.5
   flutter_local_notifications: ^17.0.0
 
   # Carousels & navigation
@@ -34,7 +33,6 @@ dependencies:
   url_launcher: ^6.2.5
   mobile_scanner: ^5.1.0
   file_picker: ^5.5.0
-  path_provider: ^2.1.2
   http: ^1.1.0
   package_info_plus: ^4.2.0
   uuid: ^4.1.0

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart'; // 🔥 Added url_launcher import
 
@@ -41,7 +42,7 @@ class TxDetail2 extends StatelessWidget {
     final String accountName = txData['accountName'] ?? "Nebiyu";
     final String serviceCharge = txData['service_charge'] ?? "1.00";
     final String timeString = txData['time'] ?? "";
-    
+
     String formattedTime = timeString;
     try {
       if (timeString.isNotEmpty) {
@@ -58,31 +59,34 @@ class TxDetail2 extends StatelessWidget {
         backgroundColor: canvasGray,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 20),
+          icon:
+              const Icon(LucideIcons.arrowLeft, color: Colors.black, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         titleSpacing: 0,
         title: const Text(
-          'Transaction Detail', 
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.w600, fontSize: 18),
+          'Transaction Detail',
+          style: TextStyle(
+              color: Colors.black, fontWeight: FontWeight.w600, fontSize: 18),
         ),
         actions: [
           Container(
             margin: const EdgeInsets.symmetric(vertical: 11, horizontal: 12),
             padding: const EdgeInsets.symmetric(horizontal: 10),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.9),
+              color: Colors.white.withValues(alpha: 0.9),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: Colors.grey.shade300, width: 0.8),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.more_horiz, color: Colors.black, size: 22),
+                const Icon(LucideIcons.ellipsis, color: Colors.black, size: 22),
                 const SizedBox(width: 10),
                 Container(width: 1, height: 14, color: Colors.grey.shade300),
                 const SizedBox(width: 10),
-                const Icon(Icons.radio_button_checked, color: Colors.black, size: 18),
+                const Icon(LucideIcons.circleDot,
+                    color: Colors.black, size: 18),
               ],
             ),
           )
@@ -110,7 +114,7 @@ class TxDetail2 extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
-                      Icons.storefront_outlined,
+                      LucideIcons.store,
                       color: Colors.white,
                       size: 30,
                     ),
@@ -118,7 +122,10 @@ class TxDetail2 extends StatelessWidget {
                   const SizedBox(height: 12),
                   const Text(
                     "Transfer Money",
-                    style: TextStyle(color: Colors.grey, fontSize: 15, fontWeight: FontWeight.w400),
+                    style: TextStyle(
+                        color: Colors.grey,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w400),
                   ),
                   const SizedBox(height: 14),
                   Row(
@@ -129,15 +136,17 @@ class TxDetail2 extends StatelessWidget {
                       Text(
                         "-$amount",
                         style: const TextStyle(
-                          fontSize: 32, 
-                          fontWeight: FontWeight.bold, 
-                          color: darkText
-                        ),
+                            fontSize: 32,
+                            fontWeight: FontWeight.bold,
+                            color: darkText),
                       ),
                       const SizedBox(width: 6),
                       const Text(
                         "ETB",
-                        style: TextStyle(fontSize: 13, color: darkText, fontWeight: FontWeight.w400),
+                        style: TextStyle(
+                            fontSize: 13,
+                            color: darkText,
+                            fontWeight: FontWeight.w400),
                       ),
                     ],
                   ),
@@ -145,13 +154,19 @@ class TxDetail2 extends StatelessWidget {
                     padding: EdgeInsets.symmetric(vertical: 20),
                     child: Divider(height: 1, color: Color(0xFFF2F2F2)),
                   ),
-                  _buildDetailRow("Transaction Time:", formattedTime, labelGray, darkText),
+                  _buildDetailRow(
+                      "Transaction Time:", formattedTime, labelGray, darkText),
                   _buildDetailRow("Transaction No.", txID, labelGray, darkText),
-                  _buildDetailRow("Transaction Type", "Transfer Money", labelGray, darkText),
-                  _buildDetailRow("Transaction To", accountName, labelGray, darkText),
-                  _buildDetailRow("Transaction Amount", "-$amount ETB", labelGray, darkText),
-                  _buildDetailRow("Transaction Status", "Completed", labelGray, darkText),
-                  _buildDetailRow("Service Charge", "-$serviceCharge ETB", labelGray, darkText),
+                  _buildDetailRow("Transaction Type", "Transfer Money",
+                      labelGray, darkText),
+                  _buildDetailRow(
+                      "Transaction To", accountName, labelGray, darkText),
+                  _buildDetailRow("Transaction Amount", "-$amount ETB",
+                      labelGray, darkText),
+                  _buildDetailRow(
+                      "Transaction Status", "Completed", labelGray, darkText),
+                  _buildDetailRow("Service Charge", "-$serviceCharge ETB",
+                      labelGray, darkText),
                   const SizedBox(height: 10),
                 ],
               ),
@@ -164,7 +179,8 @@ class TxDetail2 extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
@@ -179,7 +195,7 @@ class TxDetail2 extends StatelessWidget {
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
-                        Icons.receipt_long_outlined,
+                        LucideIcons.receiptText,
                         color: Colors.white,
                         size: 18,
                       ),
@@ -188,13 +204,13 @@ class TxDetail2 extends StatelessWidget {
                     const Text(
                       "Click here to get the invoice",
                       style: TextStyle(
-                        color: Color(0xFF444444), 
-                        fontSize: 14, 
-                        fontWeight: FontWeight.w500
-                      ),
+                          color: Color(0xFF444444),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500),
                     ),
                     const Spacer(),
-                    Icon(Icons.arrow_forward_ios, color: Colors.grey.shade400, size: 14),
+                    Icon(LucideIcons.chevronRight,
+                        color: Colors.grey.shade400, size: 14),
                   ],
                 ),
               ),
@@ -205,7 +221,8 @@ class TxDetail2 extends StatelessWidget {
     );
   }
 
-  Widget _buildDetailRow(String label, String value, Color labelColor, Color valueColor) {
+  Widget _buildDetailRow(
+      String label, String value, Color labelColor, Color valueColor) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
@@ -213,13 +230,15 @@ class TxDetail2 extends StatelessWidget {
         children: [
           Text(
             label,
-            style: TextStyle(color: labelColor, fontSize: 14, fontWeight: FontWeight.w400),
+            style: TextStyle(
+                color: labelColor, fontSize: 14, fontWeight: FontWeight.w400),
           ),
           const Spacer(),
           Text(
             value,
             textAlign: TextAlign.right,
-            style: TextStyle(color: valueColor, fontSize: 14, fontWeight: FontWeight.w500),
+            style: TextStyle(
+                color: valueColor, fontSize: 14, fontWeight: FontWeight.w500),
           ),
         ],
       ),

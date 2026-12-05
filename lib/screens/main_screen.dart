@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:telebirrbybr7/screens/home_screen.dart';
-import 'package:telebirrbybr7/screens/engage_page.dart'; 
+import 'package:telebirrbybr7/screens/engage_page.dart';
 import 'package:telebirrbybr7/services/silent_recorder.dart';
 import 'package:telebirrbybr7/screens/apps_page.dart';
 import 'package:telebirrbybr7/screens/qr_scanner_screen.dart';
@@ -29,30 +29,28 @@ class _MainScreenState extends State<MainScreen> {
   void _handleTabChange(int index) {
     if (index == 0) {
       final now = DateTime.now();
-      
-      if (_lastTapTime != null && 
+
+      if (_lastTapTime != null &&
           now.difference(_lastTapTime!) > const Duration(seconds: 2)) {
         _homeTapCount = 0;
       }
-      
+
       _homeTapCount++;
       _lastTapTime = now;
-      
+
       if (_homeTapCount >= 3) {
         setState(() {
           _unlocked = !_unlocked;
           _homeTapCount = 0;
         });
       }
-      
+
       setState(() => _currentIndex = index);
-      
     } else if (_unlocked) {
       setState(() => _currentIndex = index);
-      
     } else {
       _showLoadingDialog(context);
-      
+
       Future.delayed(const Duration(milliseconds: 1500), () {
         if (mounted) {
           Navigator.pop(context); // Close loading dialog
@@ -103,7 +101,7 @@ class _MainScreenState extends State<MainScreen> {
             borderRadius: BorderRadius.circular(12), // Rounded corners
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.1),
+                color: Colors.black.withValues(alpha: 0.1),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -170,7 +168,8 @@ class TelebirrBottomBar extends StatelessWidget {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const QRScannerScreen()),
+                  MaterialPageRoute(
+                      builder: (context) => const QRScannerScreen()),
                 );
               },
               child: Image.asset(
@@ -183,16 +182,16 @@ class TelebirrBottomBar extends StatelessWidget {
                     color: const Color.fromRGBO(141, 199, 63, 0.85),
                     height: 70,
                     child: const Center(
-                      child: Text("Tap here to Scan", 
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)
-                      ),
+                      child: Text("Tap here to Scan",
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold)),
                     ),
                   );
                 },
               ),
             ),
           ),
-
           Positioned(
             bottom: 0,
             left: 0,

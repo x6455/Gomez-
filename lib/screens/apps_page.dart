@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:telebirrbybr7/screens/bank_amount_page.dart';
 
@@ -12,12 +13,12 @@ class AppsPage extends StatefulWidget {
 class _AppsPageState extends State<AppsPage> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _accountController = TextEditingController();
-  
+
   // Telebirr Transfer Controllers
   final TextEditingController _firstNameController = TextEditingController();
   final TextEditingController _fullNameController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
-  
+
   String selectedBankName = '';
   bool _isLoading = false;
   bool _isTelebirrTransfer = false; // Toggle state
@@ -88,7 +89,8 @@ class _AppsPageState extends State<AppsPage> {
   Future<void> _telebirrTransferNavigate() async {
     if (_firstNameController.text.isEmpty || _phoneController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please fill in First Name and Phone Number")),
+        const SnackBar(
+            content: Text("Please fill in First Name and Phone Number")),
       );
       return;
     }
@@ -99,7 +101,8 @@ class _AppsPageState extends State<AppsPage> {
       context,
       MaterialPageRoute(
         builder: (context) => BankAmountPage(
-          accountName: _firstNameController.text, // First name shown on success page
+          accountName:
+              _firstNameController.text, // First name shown on success page
           accountNumber: _phoneController.text, // Phone number (receipt only)
           bankName: _fullNameController.text, // Full name (receipt only)
           isFromQr: false,
@@ -125,9 +128,15 @@ class _AppsPageState extends State<AppsPage> {
           child: Column(
             children: [
               const SizedBox(height: 12),
-              Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(2))),
+              Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                      color: Colors.grey[300],
+                      borderRadius: BorderRadius.circular(2))),
               const SizedBox(height: 15),
-              const Text("Choose Bank", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const Text("Choose Bank",
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
               const SizedBox(height: 15),
               Expanded(
                 child: GridView.count(
@@ -145,8 +154,10 @@ class _AppsPageState extends State<AppsPage> {
                     _buildBankItem("Bank of Abyssinia", "images/abyssinia.jpg"),
                     _buildBankItem("Birhan Bank", "images/birhan.jpg"),
                     _buildBankItem("Bunna Bank", "images/bunna.jpg"),
-                    _buildBankItem("Commercial Bank of Ethiopia", "images/cbe.png"),
-                    _buildBankItem("Cooperative Bank of Oromia", "images/coop.jpg"),
+                    _buildBankItem(
+                        "Commercial Bank of Ethiopia", "images/cbe.png"),
+                    _buildBankItem(
+                        "Cooperative Bank of Oromia", "images/coop.jpg"),
                     _buildBankItem("Dashen Bank", "images/dashen.png"),
                   ],
                 ),
@@ -165,16 +176,20 @@ class _AppsPageState extends State<AppsPage> {
         Navigator.pop(context);
       },
       child: Container(
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(
+            color: Colors.white, borderRadius: BorderRadius.circular(12)),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (imagePath.isNotEmpty)
               Image.asset(imagePath, width: 45, height: 45, fit: BoxFit.contain)
             else
-              const Icon(Icons.account_balance, size: 45, color: Colors.grey),
+              const Icon(LucideIcons.landmark, size: 45, color: Colors.grey),
             const SizedBox(height: 5),
-            Text(name, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11), maxLines: 2),
+            Text(name,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 11),
+                maxLines: 2),
           ],
         ),
       ),
@@ -204,12 +219,14 @@ class _AppsPageState extends State<AppsPage> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.swap_horiz, color: telebirrGreen, size: 24),
+                  const Icon(LucideIcons.arrowLeftRight,
+                      color: telebirrGreen, size: 24),
                   const SizedBox(width: 12),
                   const Expanded(
                     child: Text(
                       "Transfer Mode",
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                      style:
+                          TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                     ),
                   ),
                   Text(
@@ -222,7 +239,7 @@ class _AppsPageState extends State<AppsPage> {
                   ),
                   Switch(
                     value: _isTelebirrTransfer,
-                    activeColor: telebirrGreen,
+                    activeThumbColor: telebirrGreen,
                     onChanged: (value) {
                       setState(() {
                         _isTelebirrTransfer = value;
@@ -246,43 +263,50 @@ class _AppsPageState extends State<AppsPage> {
             // CONDITIONAL UI: Telebirr Transfer vs Scan Transfer
             if (_isTelebirrTransfer) ...[
               // TELEBIRR TRANSFER UI
-              const Text("Telebirr Transfer", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const Text("Telebirr Transfer",
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
               const SizedBox(height: 20),
 
-              const Text("First Name", style: TextStyle(color: Colors.grey, fontSize: 14)),
+              const Text("First Name",
+                  style: TextStyle(color: Colors.grey, fontSize: 14)),
               const SizedBox(height: 8),
               TextField(
                 controller: _firstNameController,
                 decoration: InputDecoration(
                   hintText: "Enter first name",
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8)),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                 ),
               ),
 
               const SizedBox(height: 20),
 
-              const Text("Full Name (Optional)", style: TextStyle(color: Colors.grey, fontSize: 14)),
+              const Text("Full Name (Optional)",
+                  style: TextStyle(color: Colors.grey, fontSize: 14)),
               const SizedBox(height: 8),
               TextField(
                 controller: _fullNameController,
                 decoration: InputDecoration(
                   hintText: "Enter full name for receipt",
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8)),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                 ),
               ),
 
               const SizedBox(height: 20),
 
-              const Text("Phone Number", style: TextStyle(color: Colors.grey, fontSize: 14)),
+              const Text("Phone Number",
+                  style: TextStyle(color: Colors.grey, fontSize: 14)),
               const SizedBox(height: 8),
               TextField(
                 controller: _phoneController,
                 keyboardType: TextInputType.phone,
                 decoration: InputDecoration(
                   hintText: "Enter phone number",
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8)),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                 ),
               ),
@@ -296,20 +320,24 @@ class _AppsPageState extends State<AppsPage> {
                   onPressed: _telebirrTransferNavigate,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: telebirrGreen,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8)),
                   ),
                   child: const Text(
                     "CONTINUE TO PAYMENT",
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                        color: Colors.white, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
             ] else ...[
               // SCAN TRANSFER UI (Existing)
-              const Text("Link Bank Account", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const Text("Link Bank Account",
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
               const SizedBox(height: 25),
 
-              const Text("Select Bank", style: TextStyle(color: Colors.grey, fontSize: 14)),
+              const Text("Select Bank",
+                  style: TextStyle(color: Colors.grey, fontSize: 14)),
               const SizedBox(height: 8),
               GestureDetector(
                 onTap: () => _showBankSelection(context),
@@ -324,41 +352,46 @@ class _AppsPageState extends State<AppsPage> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        selectedBankName.isEmpty ? '' : selectedBankName, 
+                        selectedBankName.isEmpty ? '' : selectedBankName,
                         style: TextStyle(
-                          color: selectedBankName.isEmpty ? Colors.grey : Colors.black, 
-                          fontSize: 16
-                        ),
+                            color: selectedBankName.isEmpty
+                                ? Colors.grey
+                                : Colors.black,
+                            fontSize: 16),
                       ),
-                      const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
+                      const Icon(LucideIcons.chevronDown, color: Colors.grey),
                     ],
                   ),
                 ),
               ),
 
               const SizedBox(height: 20),
-              
-              const Text("Account Name", style: TextStyle(color: Colors.grey, fontSize: 14)),
+
+              const Text("Account Name",
+                  style: TextStyle(color: Colors.grey, fontSize: 14)),
               const SizedBox(height: 8),
               TextField(
                 controller: _nameController,
                 decoration: InputDecoration(
                   hintText: "Enter full name",
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8)),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                 ),
               ),
 
               const SizedBox(height: 20),
 
-              const Text("Account Number", style: TextStyle(color: Colors.grey, fontSize: 14)),
+              const Text("Account Number",
+                  style: TextStyle(color: Colors.grey, fontSize: 14)),
               const SizedBox(height: 8),
               TextField(
                 controller: _accountController,
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
                   hintText: "Enter account number",
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8)),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                 ),
               ),
@@ -372,11 +405,15 @@ class _AppsPageState extends State<AppsPage> {
                   onPressed: _isLoading ? null : _saveAccount,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: telebirrGreen,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8)),
                   ),
                   child: _isLoading
                       ? const CircularProgressIndicator(color: Colors.white)
-                      : const Text("SAVE ACCOUNT", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                      : const Text("SAVE ACCOUNT",
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold)),
                 ),
               ),
 
@@ -389,12 +426,14 @@ class _AppsPageState extends State<AppsPage> {
                   onPressed: _bypassQRAndNavigate,
                   style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: telebirrGreen, width: 1.5),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8)),
                   ),
-                  icon: const Icon(Icons.flash_on, color: telebirrGreen),
+                  icon: const Icon(LucideIcons.zap, color: telebirrGreen),
                   label: const Text(
                     "INSTANT MERCHANT PAYMENT",
-                    style: TextStyle(color: telebirrGreen, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                        color: telebirrGreen, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),

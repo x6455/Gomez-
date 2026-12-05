@@ -11,7 +11,6 @@ List<String> topGridLabel = [
   'Transfer to Bank'
 ];
 List<String> bottomGridLabel = [
-  
   'Financial Service With Awash',
   'Pay for Merchant',
   'TeleEV Charging',
@@ -26,5 +25,4 @@ List<Image> carouselImages = const [
   Image(image: AssetImage('images/Banner3.jpg')),
   Image(image: AssetImage('images/Banner4.jpg')),
   Image(image: AssetImage('images/Banner5.jpg')),
-
 ];

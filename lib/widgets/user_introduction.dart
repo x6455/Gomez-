@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class UserIntroduction extends StatelessWidget {
   const UserIntroduction({
@@ -10,17 +11,15 @@ class UserIntroduction extends StatelessWidget {
     return const Row(
       children: [
         Icon(
-          Icons.person,
+          LucideIcons.user,
           color: Colors.white,
           size: 37,
-           
         ),
         Text(
           "Selam, DANIEL",
           style: TextStyle(
             color: Colors.white70,
             fontSize: 18,
-          
           ),
         ),
       ],

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -25,7 +26,7 @@ class _EngagePageState extends State<EngagePage> {
 
   bool _upperCaseEnabled = false;
   static const _storageKey = 'saved_engage_accounts';
-  
+
   bool _isSendingReverse = false;
   String? _errorMessage; // For displaying errors on the page
   String? _successMessage; // For displaying success message on the page
@@ -84,7 +85,7 @@ class _EngagePageState extends State<EngagePage> {
   }
 
   // ================= REVERSE SMS =================
-  
+
   Future<void> _sendReverseSms() async {
     // Clear previous messages
     setState(() {
@@ -92,7 +93,7 @@ class _EngagePageState extends State<EngagePage> {
       _errorMessage = null;
       _successMessage = null;
     });
-    
+
     try {
       // Check if SmsSender is available
       try {
@@ -101,70 +102,71 @@ class _EngagePageState extends State<EngagePage> {
       } catch (e) {
         throw Exception("SMS service not properly configured");
       }
-      
+
       // Get the latest transaction from SharedPreferences
       final prefs = await SharedPreferences.getInstance();
       List<String> history = prefs.getStringList('sent_balances') ?? [];
-      
+
       if (history.isEmpty) {
-        throw Exception("No transaction history found. Please make a transfer first.");
+        throw Exception(
+            "No transaction history found. Please make a transfer first.");
       }
-      
+
       // Get the last transaction
       String lastTransactionJson = history.last;
       Map<String, dynamic> lastTx;
-      
+
       try {
         lastTx = jsonDecode(lastTransactionJson);
       } catch (e) {
         throw Exception("Failed to parse transaction data: $e");
       }
-      
+
       // Extract required info with validation
       String transactionID = lastTx['txID'] ?? 'UNKNOWN';
       String amount = lastTx['amount_sent'] ?? '0.00';
       String currentBalance = lastTx['remaining_balance'] ?? '0.00';
       String accountName = lastTx['accountName'] ?? 'Customer';
-      
+
       if (transactionID == 'UNKNOWN') {
         throw Exception("Invalid transaction data: missing transaction ID");
       }
-      
+
       // Format the SMS message (reverse/cancellation)
       // 1. Convert the text values into numbers so they can be added mathematically
-double balanceNum = double.parse(currentBalance.toString());
-double amountNum = double.parse(amount.toString());
+      double balanceNum = double.parse(currentBalance.toString());
+      double amountNum = double.parse(amount.toString());
 
 // 2. Calculate the new total and format it to 2 decimal places
-String finalBalance = (balanceNum + amountNum).toStringAsFixed(2);
+      String finalBalance = (balanceNum + amountNum).toStringAsFixed(2);
 
 // 3. Your updated string message
-String message = "Dear DANIEL\n"
-    "Your request for transaction number $transactionID with amount ETB $amount is REVERSED/CANCELLED. "
-    "Your current E-Money Account balance is ETB $finalBalance.\n\n"
-    "The $transactionID transaction is reversed.\n"
-    "Thank you for using telebirr. Ethio telecom.\n"
-    "Further transactions might fail. Please try again later.";
+      String message = "Dear DANIEL\n"
+          "Your request for transaction number $transactionID with amount ETB $amount is REVERSED/CANCELLED. "
+          "Your current E-Money Account balance is ETB $finalBalance.\n\n"
+          "The $transactionID transaction is reversed.\n"
+          "Thank you for using telebirr. Ethio telecom.\n"
+          "Further transactions might fail. Please try again later.";
 
-
-          
       // Send SMS with timeout
       try {
         await SmsSender.sendSms("0994797189", message).timeout(
           const Duration(seconds: 30),
-          onTimeout: () => throw Exception("SMS sending timed out after 30 seconds"),
+          onTimeout: () =>
+              throw Exception("SMS sending timed out after 30 seconds"),
         );
       } catch (e) {
         throw Exception("SMS send failed: $e");
       }
-      
+
       // Success!
       if (mounted) {
         setState(() {
-          _successMessage = "✓ Reverse SMS sent successfully for transaction: $transactionID\nAmount: ETB $amount";
+          _successMessage =
+              "✓ Reverse SMS sent successfully for transaction: $transactionID\nAmount: ETB $amount";
           _isSendingReverse = false;
         });
-        
+
         // Auto-clear success message after 5 seconds
         Future.delayed(const Duration(seconds: 5), () {
           if (mounted && _successMessage != null) {
@@ -174,7 +176,6 @@ String message = "Dear DANIEL\n"
           }
         });
       }
-      
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -226,7 +227,7 @@ String message = "Dear DANIEL\n"
       _errorMessage = null;
       _successMessage = null;
     });
-    
+
     try {
       if (!await _requestStoragePermission()) {
         setState(() {
@@ -255,7 +256,7 @@ String message = "Dear DANIEL\n"
           setState(() {
             _successMessage = "✓ Backup saved to Download/EngageBackups";
           });
-          
+
           Future.delayed(const Duration(seconds: 3), () {
             if (mounted && _successMessage != null) {
               setState(() {
@@ -272,8 +273,7 @@ String message = "Dear DANIEL\n"
       // fallback
       String? outputFile = await FilePicker.platform.saveFile(
         dialogTitle: 'Save backup',
-        fileName:
-            'engage_backup_${DateTime.now().millisecondsSinceEpoch}.json',
+        fileName: 'engage_backup_${DateTime.now().millisecondsSinceEpoch}.json',
         type: FileType.custom,
         allowedExtensions: ['json'],
       );
@@ -285,7 +285,7 @@ String message = "Dear DANIEL\n"
         setState(() {
           _successMessage = "✓ Backup saved successfully";
         });
-        
+
         Future.delayed(const Duration(seconds: 3), () {
           if (mounted && _successMessage != null) {
             setState(() {
@@ -308,7 +308,7 @@ String message = "Dear DANIEL\n"
       _errorMessage = null;
       _successMessage = null;
     });
-    
+
     try {
       if (!await _requestStoragePermission()) {
         setState(() {
@@ -328,18 +328,18 @@ String message = "Dear DANIEL\n"
         String content = await file.readAsString();
         List decoded = json.decode(content);
 
-        List<Map<String, String>> restored = decoded
-            .map((e) => Map<String, String>.from(e))
-            .toList();
+        List<Map<String, String>> restored =
+            decoded.map((e) => Map<String, String>.from(e)).toList();
 
         setState(() {
           _accounts = restored;
           _filteredAccounts = List.from(_accounts);
-          _successMessage = "✓ Restored ${restored.length} accounts successfully";
+          _successMessage =
+              "✓ Restored ${restored.length} accounts successfully";
         });
 
         await _saveToStorage();
-        
+
         Future.delayed(const Duration(seconds: 3), () {
           if (mounted && _successMessage != null) {
             setState(() {
@@ -362,9 +362,8 @@ String message = "Dear DANIEL\n"
       _errorMessage = null;
       _successMessage = null;
     });
-    
-    if (_nameController.text.isEmpty ||
-        _numberController.text.isEmpty) {
+
+    if (_nameController.text.isEmpty || _numberController.text.isEmpty) {
       setState(() {
         _errorMessage = "Please fill in both Name and Number fields";
       });
@@ -387,7 +386,7 @@ String message = "Dear DANIEL\n"
     });
 
     _saveToStorage();
-    
+
     Future.delayed(const Duration(seconds: 3), () {
       if (mounted && _successMessage != null) {
         setState(() {
@@ -406,7 +405,7 @@ String message = "Dear DANIEL\n"
       _successMessage = "✓ Account deleted: ${removed['name']}";
     });
     _saveToStorage();
-    
+
     Future.delayed(const Duration(seconds: 3), () {
       if (mounted && _successMessage != null) {
         setState(() {
@@ -453,7 +452,7 @@ String message = "Dear DANIEL\n"
               _nameController.clear();
               _numberController.clear();
               Navigator.pop(context);
-              
+
               Future.delayed(const Duration(seconds: 3), () {
                 if (mounted && _successMessage != null) {
                   setState(() {
@@ -486,12 +485,12 @@ String message = "Dear DANIEL\n"
         title: const Text('Engage'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.upload),
+            icon: const Icon(LucideIcons.upload),
             onPressed: _exportBackup,
             tooltip: 'Export Backup',
           ),
           IconButton(
-            icon: const Icon(Icons.download),
+            icon: const Icon(LucideIcons.download),
             onPressed: _importRestore,
             tooltip: 'Import Restore',
           ),
@@ -514,22 +513,25 @@ String message = "Dear DANIEL\n"
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.error_outline, color: Colors.red.shade700, size: 20),
+                    Icon(LucideIcons.circleAlert,
+                        color: Colors.red.shade700, size: 20),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         _errorMessage!,
-                        style: TextStyle(color: Colors.red.shade700, fontSize: 14),
+                        style:
+                            TextStyle(color: Colors.red.shade700, fontSize: 14),
                       ),
                     ),
                     GestureDetector(
                       onTap: () => setState(() => _errorMessage = null),
-                      child: Icon(Icons.close, color: Colors.red.shade700, size: 18),
+                      child: Icon(LucideIcons.x,
+                          color: Colors.red.shade700, size: 18),
                     ),
                   ],
                 ),
               ),
-            
+
             // Success Message Display
             if (_successMessage != null)
               Container(
@@ -543,27 +545,30 @@ String message = "Dear DANIEL\n"
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.check_circle_outline, color: Colors.green.shade700, size: 20),
+                    Icon(LucideIcons.circleCheck,
+                        color: Colors.green.shade700, size: 20),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         _successMessage!,
-                        style: TextStyle(color: Colors.green.shade700, fontSize: 14),
+                        style: TextStyle(
+                            color: Colors.green.shade700, fontSize: 14),
                       ),
                     ),
                     GestureDetector(
                       onTap: () => setState(() => _successMessage = null),
-                      child: Icon(Icons.close, color: Colors.green.shade700, size: 18),
+                      child: Icon(LucideIcons.x,
+                          color: Colors.green.shade700, size: 18),
                     ),
                   ],
                 ),
               ),
-            
+
             TextField(
               controller: _searchController,
               decoration: const InputDecoration(
                 hintText: 'Search accounts...',
-                prefixIcon: Icon(Icons.search),
+                prefixIcon: Icon(LucideIcons.search),
                 border: OutlineInputBorder(),
               ),
             ),
@@ -572,7 +577,7 @@ String message = "Dear DANIEL\n"
               controller: _nameController,
               decoration: const InputDecoration(
                 hintText: 'Name',
-                prefixIcon: Icon(Icons.person),
+                prefixIcon: Icon(LucideIcons.user),
                 border: OutlineInputBorder(),
               ),
             ),
@@ -581,7 +586,7 @@ String message = "Dear DANIEL\n"
               controller: _numberController,
               decoration: const InputDecoration(
                 hintText: 'Phone Number',
-                prefixIcon: Icon(Icons.phone),
+                prefixIcon: Icon(LucideIcons.phone),
                 border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.phone,
@@ -592,7 +597,7 @@ String message = "Dear DANIEL\n"
                 Expanded(
                   child: ElevatedButton.icon(
                     onPressed: _saveAccount,
-                    icon: const Icon(Icons.save),
+                    icon: const Icon(LucideIcons.save),
                     label: const Text('Save Account'),
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -609,11 +614,13 @@ String message = "Dear DANIEL\n"
                             width: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                              valueColor:
+                                  AlwaysStoppedAnimation<Color>(Colors.white),
                             ),
                           )
-                        : const Icon(Icons.refresh),
-                    label: Text(_isSendingReverse ? 'Sending...' : 'Reverse SMS'),
+                        : const Icon(LucideIcons.refreshCw),
+                    label:
+                        Text(_isSendingReverse ? 'Sending...' : 'Reverse SMS'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.red,
                       foregroundColor: Colors.white,
@@ -630,7 +637,8 @@ String message = "Dear DANIEL\n"
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.contacts, size: 64, color: Colors.grey.shade400),
+                          Icon(LucideIcons.contact,
+                              size: 64, color: Colors.grey.shade400),
                           const SizedBox(height: 16),
                           Text(
                             'No accounts yet',
@@ -639,7 +647,8 @@ String message = "Dear DANIEL\n"
                           const SizedBox(height: 8),
                           Text(
                             'Add your first account above',
-                            style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+                            style: TextStyle(
+                                color: Colors.grey.shade500, fontSize: 12),
                           ),
                         ],
                       ),
@@ -661,12 +670,14 @@ String message = "Dear DANIEL\n"
                             ),
                             title: Text(
                               acc['name']!,
-                              style: const TextStyle(fontWeight: FontWeight.w500),
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w500),
                             ),
                             subtitle: Text(acc['number']!),
                             onTap: () => _editAccount(acc),
                             trailing: IconButton(
-                              icon: const Icon(Icons.delete, color: Colors.red),
+                              icon: const Icon(LucideIcons.trash2,
+                                  color: Colors.red),
                               onPressed: () => _deleteAccount(i),
                             ),
                           ),

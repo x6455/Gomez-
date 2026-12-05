@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:telebirrbybr7/screens/transaction_detail_screen.dart';
 
@@ -7,7 +8,8 @@ class TransactionMessagesScreen extends StatefulWidget {
   const TransactionMessagesScreen({super.key});
 
   @override
-  State<TransactionMessagesScreen> createState() => _TransactionMessagesScreenState();
+  State<TransactionMessagesScreen> createState() =>
+      _TransactionMessagesScreenState();
 }
 
 class _TransactionMessagesScreenState extends State<TransactionMessagesScreen> {
@@ -25,7 +27,8 @@ class _TransactionMessagesScreenState extends State<TransactionMessagesScreen> {
     final List<String> history = prefs.getStringList('sent_balances') ?? [];
 
     // Load seen status
-    final List<String> seenTxIDs = prefs.getStringList('seen_transactions') ?? [];
+    final List<String> seenTxIDs =
+        prefs.getStringList('seen_transactions') ?? [];
 
     setState(() {
       _transactions = history
@@ -44,7 +47,8 @@ class _TransactionMessagesScreenState extends State<TransactionMessagesScreen> {
 
   Future<void> _markAsSeen(String txID) async {
     final prefs = await SharedPreferences.getInstance();
-    final List<String> seenTxIDs = prefs.getStringList('seen_transactions') ?? [];
+    final List<String> seenTxIDs =
+        prefs.getStringList('seen_transactions') ?? [];
     if (!seenTxIDs.contains(txID)) {
       seenTxIDs.add(txID);
       await prefs.setStringList('seen_transactions', seenTxIDs);
@@ -55,7 +59,7 @@ class _TransactionMessagesScreenState extends State<TransactionMessagesScreen> {
     // Mark as seen immediately
     final txID = tx['txID'] as String;
     await _markAsSeen(txID);
-    
+
     setState(() {
       tx['seen'] = true;
     });
@@ -89,10 +93,10 @@ class _TransactionMessagesScreenState extends State<TransactionMessagesScreen> {
 
     // Wait 2 seconds then navigate
     await Future.delayed(const Duration(seconds: 2));
-    
+
     if (!mounted) return;
     Navigator.of(context).pop(); // Close loader
-    
+
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -109,16 +113,18 @@ class _TransactionMessagesScreenState extends State<TransactionMessagesScreen> {
         backgroundColor: Colors.white,
         elevation: 0.5,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(LucideIcons.arrowLeft, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
           "Transaction Message",
-          style: TextStyle(color: Colors.black, fontSize: 17, fontWeight: FontWeight.bold),
+          style: TextStyle(
+              color: Colors.black, fontSize: 17, fontWeight: FontWeight.bold),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.calendar_month_outlined, color: Colors.black, size: 22),
+            icon: const Icon(LucideIcons.calendarDays,
+                color: Colors.black, size: 22),
             onPressed: () {},
           ),
         ],
@@ -149,7 +155,7 @@ class _TransactionMessagesScreenState extends State<TransactionMessagesScreen> {
             color: Colors.white,
             boxShadow: [
               BoxShadow(
-                color: Colors.grey.withOpacity(0.19),
+                color: Colors.grey.withValues(alpha: 0.19),
                 blurRadius: 4,
                 offset: const Offset(0, 2),
               ),
@@ -164,7 +170,8 @@ class _TransactionMessagesScreenState extends State<TransactionMessagesScreen> {
                     const CircleAvatar(
                       radius: 24,
                       backgroundColor: Color(0xFF0056B3),
-                      child: Icon(Icons.check, color: Colors.white, size: 28),
+                      child: Icon(LucideIcons.check,
+                          color: Colors.white, size: 28),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -243,7 +250,8 @@ class _TransactionMessagesScreenState extends State<TransactionMessagesScreen> {
                   children: [
                     _infoRow("Transaction Time:", tx['time'] ?? ""),
                     const SizedBox(height: 6),
-                    _infoRow("Transaction To:", tx['accountName']?.toUpperCase() ?? ""),
+                    _infoRow("Transaction To:",
+                        tx['accountName']?.toUpperCase() ?? ""),
                   ],
                 ),
               ),

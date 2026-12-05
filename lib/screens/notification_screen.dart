@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:telebirrbybr7/screens/transaction_messages_screen.dart';
 
 class NotificationScreen extends StatelessWidget {
@@ -14,7 +15,7 @@ class NotificationScreen extends StatelessWidget {
         title: const Text(
           'Notification',
           style: TextStyle(
-            color: Colors.black, 
+            color: Colors.black,
             fontWeight: FontWeight.w500,
             fontSize: 18,
           ),
@@ -22,22 +23,22 @@ class NotificationScreen extends StatelessWidget {
         backgroundColor: Colors.white,
         elevation: 0.5,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(LucideIcons.arrowLeft, color: Colors.black),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
       body: ListView(
         children: [
           _NotificationTile(
-            icon: Icons.settings_outlined,
+            icon: LucideIcons.settings,
             color: const Color(0xFF2196F3),
             title: 'System Information',
             arrowColor: brandGreen,
             onTap: () {},
           ),
-          Divider(height: 1, indent: 70, color: Colors.grey.withOpacity(0.2)),
+          Divider(height: 1, indent: 70, color: Colors.grey.withValues(alpha: 0.2)),
           _NotificationTile(
-            icon: Icons.mail_outline,
+            icon: LucideIcons.mail,
             color: const Color(0xFF4CAF50),
             title: 'Transaction Message',
             arrowColor: brandGreen,
@@ -50,31 +51,31 @@ class NotificationScreen extends StatelessWidget {
               );
             },
           ),
-          Divider(height: 1, indent: 70, color: Colors.grey.withOpacity(0.2)),
+          Divider(height: 1, indent: 70, color: Colors.grey.withValues(alpha: 0.2)),
           _NotificationTile(
-            icon: Icons.percent_outlined,
+            icon: LucideIcons.badgePercent,
             color: const Color(0xFFFFA726),
             title: 'Promotion News',
             arrowColor: brandGreen,
             onTap: () {},
           ),
-          Divider(height: 1, indent: 70, color: Colors.grey.withOpacity(0.2)),
+          Divider(height: 1, indent: 70, color: Colors.grey.withValues(alpha: 0.2)),
           _NotificationTile(
-            icon: Icons.shopping_cart_outlined,
-            color: const Color(0xFF8DC73F), 
+            icon: LucideIcons.shoppingCart,
+            color: const Color(0xFF8DC73F),
             title: 'E-commerce Message',
             arrowColor: brandGreen,
             onTap: () {},
           ),
-          Divider(height: 1, indent: 70, color: Colors.grey.withOpacity(0.2)),
+          Divider(height: 1, indent: 70, color: Colors.grey.withValues(alpha: 0.2)),
           _NotificationTile(
-            icon: Icons.drive_eta_outlined,
-            color: const Color(0xFF3FC6A5), 
+            icon: LucideIcons.car,
+            color: const Color(0xFF3FC6A5),
             title: 'Driver Message',
             arrowColor: brandGreen,
             onTap: () {},
           ),
-          Divider(height: 1, indent: 70, color: Colors.grey.withOpacity(0.2)),
+          Divider(height: 1, indent: 70, color: Colors.grey.withValues(alpha: 0.2)),
         ],
       ),
     );
@@ -89,7 +90,6 @@ class _NotificationTile extends StatelessWidget {
   final VoidCallback onTap;
 
   const _NotificationTile({
-    super.key,
     required this.icon,
     required this.color,
     required this.title,
@@ -113,13 +113,13 @@ class _NotificationTile extends StatelessWidget {
       title: Text(
         title,
         style: const TextStyle(
-          fontSize: 16, 
+          fontSize: 16,
           color: Colors.black87,
           fontWeight: FontWeight.w400,
         ),
       ),
       trailing: Icon(
-        Icons.arrow_forward_ios, 
+        LucideIcons.chevronRight,
         color: arrowColor,
         size: 14,
       ),

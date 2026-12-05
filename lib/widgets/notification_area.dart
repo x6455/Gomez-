@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:telebirrbybr7/screens/home_screen.dart';
 import 'package:telebirrbybr7/screens/notification_screen.dart';
 
@@ -40,7 +41,7 @@ class NotificationArea extends StatelessWidget {
               backgroundColor: Colors.red,
               textColor: Colors.white,
               child: Icon(
-                Icons.notifications_none_outlined,
+                LucideIcons.bell,
                 color: Colors.white,
                 size: 20,
               ),

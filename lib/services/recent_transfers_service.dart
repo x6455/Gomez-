@@ -29,7 +29,7 @@ class RecentTransfersService {
     if (isFromQr || isTelebirrTransfer) {
       return; // Don't add to recent transfers
     }
-    
+
     final prefs = await SharedPreferences.getInstance();
     List<Map<String, String>> entries = await load();
 

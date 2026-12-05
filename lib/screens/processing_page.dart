@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'dart:async';
 import 'success_page.dart';
 import 'package:telebirrbybr7/services/notification_service.dart';
@@ -75,8 +76,8 @@ class _ProcessingPageState extends State<ProcessingPage> {
                   radius: 22,
                   backgroundColor: processingCustomColor,
                   child: const Icon(
-                    Icons.access_time,
-                    color: Colors.white, 
+                    LucideIcons.clock,
+                    color: Colors.white,
                     size: 26,
                   ),
                 ),
@@ -92,14 +93,12 @@ class _ProcessingPageState extends State<ProcessingPage> {
             ),
 
             const SizedBox(height: 60),
-            const Divider(
-                indent: 30, endIndent: 30, color: Color(0xFFEEEEEE)),
+            const Divider(indent: 30, endIndent: 30, color: Color(0xFFEEEEEE)),
 
             const Spacer(),
 
             Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 40, vertical: 40),
+              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 40),
               child: SizedBox(
                 width: 200,
                 height: 40,

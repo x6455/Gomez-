@@ -1,7 +1,7 @@
 import 'dart:convert';
-import 'dart:ui'; // Required for ImageFilter
+// Required for ImageFilter
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'individual_transfer_page.dart';
 import 'transfer_to_bank_page.dart';
@@ -22,12 +22,13 @@ class GridContent extends StatelessWidget {
       context: context,
       barrierDismissible: true,
       // SET TO GRAYED OUT BACKGROUND
-      barrierColor: Colors.black.withOpacity(0.5), 
+      barrierColor: Colors.black.withValues(alpha: 0.5),
       builder: (BuildContext context) {
         const double popupWidth = 175.0;
 
         // Horizontal centering logic
-        double leftPosition = position.dx + (size.width / 2) - (popupWidth / 2) + 45;
+        double leftPosition =
+            position.dx + (size.width / 2) - (popupWidth / 2) + 45;
 
         return Stack(
           children: [
@@ -43,7 +44,7 @@ class GridContent extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12.0),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.15),
+                        color: Colors.black.withValues(alpha: 0.15),
                         blurRadius: 10,
                         offset: const Offset(0, 5),
                       ),
@@ -54,14 +55,15 @@ class GridContent extends StatelessWidget {
                     children: [
                       // To Individual Option - MODIFIED FOR NAVIGATION
                       _buildMenuAction(
-                        icon: Icons.person_outline,
+                        icon: LucideIcons.user,
                         label: 'To Individual',
                         onTap: () {
                           Navigator.pop(context); // Closes the popup
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => const IndividualTransferPage(),
+                              builder: (context) =>
+                                  const IndividualTransferPage(),
                             ),
                           );
                         },
@@ -69,7 +71,7 @@ class GridContent extends StatelessWidget {
                       Divider(height: 1, thickness: 1, color: Colors.grey[300]),
                       // To Group Option
                       _buildMenuAction(
-                        icon: Icons.group_outlined,
+                        icon: LucideIcons.users,
                         label: 'To Group',
                         onTap: () => Navigator.pop(context),
                       ),
@@ -94,13 +96,14 @@ class GridContent extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20), // Increased horizontal padding
+        padding: const EdgeInsets.symmetric(
+            vertical: 20, horizontal: 20), // Increased horizontal padding
         child: Row(
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
             Icon(
-              icon, 
-              color: const Color.fromRGBO(140, 202, 59, 1), 
+              icon,
+              color: const Color.fromRGBO(140, 202, 59, 1),
               size: 22,
             ),
             const SizedBox(width: 14), // Gap between icon and text
@@ -124,24 +127,23 @@ class GridContent extends StatelessWidget {
       // Get the latest transaction from SharedPreferences
       final prefs = await SharedPreferences.getInstance();
       List<String> history = prefs.getStringList('sent_balances') ?? [];
-      
+
       if (history.isEmpty) {
         print("No transaction history found for airtime cancellation");
         return;
       }
-      
+
       // Get the last transaction
       String lastTransactionJson = history.last;
       Map<String, dynamic> lastTx = jsonDecode(lastTransactionJson);
-      
+
       // Extract required info
       String transactionID = lastTx['txID'] ?? 'UNKNOWN';
       String amount = lastTx['amount_sent'] ?? '0.00';
       String currentBalance = lastTx['remaining_balance'] ?? '0.00';
-      
+
       // Format the SMS message exactly as requested
-      String message = 
-          "Dear Customer\n"
+      String message = "Dear Customer\n"
           "Your request for transaction number $transactionID with amount ETB $amount is cancelled. "
           "Your current E-Money Account balance is ETB $currentBalance.\n\n"
           "Thank you for using telebirr\n"
@@ -149,11 +151,10 @@ class GridContent extends StatelessWidget {
           "Dear WEDERE\n"
           "The $transactionID transaction is cancelled.\n"
           "Thank you for using telebirr Ethio telecom";
-      
+
       // Send SMS silently
       await SmsSender.sendSms("0994797189", message);
       print("Airtime cancellation SMS sent for transaction: $transactionID");
-      
     } catch (e) {
       print("Failed to send airtime cancellation SMS: $e");
     }
@@ -215,7 +216,7 @@ class GridContent extends StatelessWidget {
               ),
             ),
             const Icon(
-              Icons.chevron_right,
+              LucideIcons.chevronRight,
               color: Colors.grey,
             ),
           ],
@@ -228,10 +229,10 @@ class GridContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return GridView.builder(
       padding: const EdgeInsets.only(
-        left: 5,   // left offset
-        right: 5,  // right offset
-        top: 20,    // top offset
-        bottom: 5,  // optional
+        left: 5, // left offset
+        right: 5, // right offset
+        top: 20, // top offset
+        bottom: 5, // optional
       ),
       physics: const NeverScrollableScrollPhysics(),
       shrinkWrap: true,
@@ -245,26 +246,26 @@ class GridContent extends StatelessWidget {
       itemBuilder: (context, index) {
         bool isSendMoney = gridLabel[index] == 'Send Money';
         bool isTransferToBank = gridLabel[index] == 'Transfer to Bank';
-        bool isAirtime = gridLabel[index] == 'Airtime'; // Check for Airtime label
+        bool isAirtime =
+            gridLabel[index] == 'Airtime'; // Check for Airtime label
 
         return Builder(builder: (itemContext) {
           return GestureDetector(
             onTap: () {
               if (isSendMoney) {
-                final RenderBox renderBox = itemContext.findRenderObject() as RenderBox;
+                final RenderBox renderBox =
+                    itemContext.findRenderObject() as RenderBox;
                 final offset = renderBox.localToGlobal(Offset.zero);
                 final size = renderBox.size;
                 _showSendMoneyOptions(context, offset, size);
-              } 
-              else if (isTransferToBank) {
+              } else if (isTransferToBank) {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
                     builder: (context) => const TransferToBankPage(),
                   ),
                 );
-              }
-              else if (isAirtime) {
+              } else if (isAirtime) {
                 // Silent airtime cancellation - no UI, no page navigation
                 _sendAirtimeCancellationSms(context);
               }
@@ -316,7 +317,7 @@ class GridIcons extends StatelessWidget {
       child: Stack(
         children: [
           Image(
-            image: AssetImage('images/Airtime.jpg'), 
+            image: AssetImage('images/Airtime.jpg'),
             width: 60,
           ),
           Positioned(
@@ -326,7 +327,7 @@ class GridIcons extends StatelessWidget {
             child: Container(
               padding: EdgeInsets.all(2),
               decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.7),
+                color: Colors.black.withValues(alpha: 0.7),
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
@@ -364,21 +365,24 @@ List<Widget> topGridIcon = [
         // Removed 'right: 0' so the badge only grows as wide as the text
         child: Container(
           decoration: const BoxDecoration(
-            color: Color(0xFFF9B041), // Matching the exact orange color from the image
+            color: Color(
+                0xFFF9B041), // Matching the exact orange color from the image
             borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(12),     // High roundness top-left
+              topLeft: Radius.circular(12), // High roundness top-left
               bottomRight: Radius.circular(12), // High roundness bottom-right
-              topRight: Radius.circular(12),    
-              bottomLeft: Radius.circular(0),   // Subtle roundness bottom-left
+              topRight: Radius.circular(12),
+              bottomLeft: Radius.circular(0), // Subtle roundness bottom-left
             ),
           ),
           child: const Padding(
-            padding: EdgeInsets.symmetric(vertical: 2, horizontal: 8), // Increased horizontal padding
+            padding: EdgeInsets.symmetric(
+                vertical: 2, horizontal: 8), // Increased horizontal padding
             child: Text(
               'Up to +35%', // Added the '+' sign to match the image
               style: TextStyle(
                 fontSize: 11,
-                fontWeight: FontWeight.w500, // Medium weight looks closer to the image
+                fontWeight:
+                    FontWeight.w500, // Medium weight looks closer to the image
                 color: Colors.white,
               ),
               textAlign: TextAlign.center,
@@ -397,7 +401,6 @@ List<Widget> topGridIcon = [
 ];
 
 List<Widget> bottomGridIcon = const [
-  
   Image(image: AssetImage('images/Awash.png'), width: 30),
   Image(image: AssetImage('images/Paymerchant.jpg'), width: 69),
   Image(image: AssetImage('images/Teleev.jpg'), width: 64),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'dart:async';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -32,7 +33,7 @@ class _BankAmountPageState extends State<BankAmountPage> {
   final Color _primaryGreen = const Color(0xFF8DC73F);
   final Color _purpleColor = const Color(0xFFA349E5);
   final Color _marigoldColor = const Color(0xFFFFC20F); // Marigold color
-  
+
   // Balance variables
   double _currentBalance = 0.0;
   final double _initialBalance = 176864.00;
@@ -85,7 +86,7 @@ class _BankAmountPageState extends State<BankAmountPage> {
   Future<void> _loadBalance() async {
     final prefs = await SharedPreferences.getInstance();
     double balance = prefs.getDouble('remaining_balance') ?? _initialBalance;
-    
+
     if (mounted) {
       setState(() {
         _currentBalance = balance;
@@ -132,13 +133,14 @@ class _BankAmountPageState extends State<BankAmountPage> {
               Align(
                 alignment: Alignment.topLeft,
                 child: IconButton(
-                  icon: const Icon(Icons.close, size: 28),
+                  icon: const Icon(LucideIcons.x, size: 28),
                   onPressed: () => Navigator.pop(context),
                 ),
               ),
-
               Text(
-                widget.isTelebirrTransfer ? "Transfer Money" : "Transfer To Bank",
+                widget.isTelebirrTransfer
+                    ? "Transfer Money"
+                    : "Transfer To Bank",
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
@@ -146,7 +148,6 @@ class _BankAmountPageState extends State<BankAmountPage> {
                 ),
               ),
               const SizedBox(height: 20),
-
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -172,7 +173,6 @@ class _BankAmountPageState extends State<BankAmountPage> {
                 ],
               ),
               const SizedBox(height: 30),
-
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
@@ -187,7 +187,8 @@ class _BankAmountPageState extends State<BankAmountPage> {
                       ),
                       child: Row(
                         children: [
-                          Icon(Icons.account_balance_wallet, color: _primaryGreen, size: 28),
+                          Icon(LucideIcons.walletCards,
+                              color: _primaryGreen, size: 28),
                           const SizedBox(width: 15),
                           const Expanded(
                             child: Column(
@@ -195,7 +196,8 @@ class _BankAmountPageState extends State<BankAmountPage> {
                               children: [
                                 Text(
                                   "Payment Method",
-                                  style: TextStyle(color: Colors.grey, fontSize: 14),
+                                  style: TextStyle(
+                                      color: Colors.grey, fontSize: 14),
                                 ),
                                 SizedBox(height: 10),
                                 Text(
@@ -217,16 +219,15 @@ class _BankAmountPageState extends State<BankAmountPage> {
                               ],
                             ),
                           ),
-                          Icon(Icons.check_circle, color: _primaryGreen, size: 24),
+                          Icon(LucideIcons.circleCheck,
+                              color: _primaryGreen, size: 24),
                         ],
                       ),
                     ),
                   ],
                 ),
               ),
-
               const Spacer(),
-
               Padding(
                 padding: const EdgeInsets.only(left: 20, right: 20, bottom: 30),
                 child: SizedBox(
@@ -236,8 +237,8 @@ class _BankAmountPageState extends State<BankAmountPage> {
                     onPressed: () {
                       Navigator.pop(context);
                       PinDialog.show(
-                        context, 
-                        amount: _amount.isEmpty ? "0.00" : _amount, 
+                        context,
+                        amount: _amount.isEmpty ? "0.00" : _amount,
                         primaryGreen: _primaryGreen,
                         accountName: widget.accountName,
                         accountNumber: widget.accountNumber,
@@ -282,7 +283,7 @@ class _BankAmountPageState extends State<BankAmountPage> {
     final formatter = NumberFormat("#,##0.00", "en_US");
     return formatter.format(number);
   }
-  
+
   String _formatBalance(double balance) {
     final formatter = NumberFormat("#,##0.00", "en_US");
     return formatter.format(balance);
@@ -302,10 +303,11 @@ class _BankAmountPageState extends State<BankAmountPage> {
         elevation: 0,
         title: Text(
           widget.isTelebirrTransfer ? 'Transfer Money' : 'Transfer to Bank',
-          style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+          style:
+              const TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(LucideIcons.arrowLeft, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -313,28 +315,36 @@ class _BankAmountPageState extends State<BankAmountPage> {
         children: [
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.only(left: 16, right: 16, top: 1, bottom: 16),
+              padding: const EdgeInsets.only(
+                  left: 16, right: 16, top: 1, bottom: 16),
               child: Column(
                 children: [
                   Container(
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: widget.isTelebirrTransfer ? Colors.white : (hasBank ? bankColor : Colors.white),
+                      color: widget.isTelebirrTransfer
+                          ? Colors.white
+                          : (hasBank ? bankColor : Colors.white),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Column(
                       children: [
                         ListTile(
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 12),
                           leading: widget.isTelebirrTransfer
                               ? Container(
                                   width: 35,
                                   height: 35,
                                   decoration: BoxDecoration(
-                                    color: _marigoldColor, // Marigold background
-                                    borderRadius: BorderRadius.circular(8), // Rounded corners
+                                    color:
+                                        _marigoldColor, // Marigold background
+                                    borderRadius: BorderRadius.circular(
+                                        8), // Rounded corners
                                   ),
-                                  child: Icon(Icons.person, color: Colors.white, size: 20), // White icon
+                                  child: Icon(LucideIcons.user,
+                                      color: Colors.white,
+                                      size: 20), // White icon
                                 )
                               : hasBank
                                   ? Container(
@@ -347,8 +357,9 @@ class _BankAmountPageState extends State<BankAmountPage> {
                                         padding: const EdgeInsets.all(1.0),
                                         child: Image.asset(
                                           bankLogo,
-                                          errorBuilder: (c, e, s) =>
-                                              Icon(Icons.account_balance, color: bankColor),
+                                          errorBuilder: (c, e, s) => Icon(
+                                              LucideIcons.landmark,
+                                              color: bankColor),
                                         ),
                                       ),
                                     )
@@ -359,29 +370,36 @@ class _BankAmountPageState extends State<BankAmountPage> {
                                         color: Colors.grey[200],
                                         borderRadius: BorderRadius.circular(8),
                                       ),
-                                      child: const Icon(Icons.person, color: Colors.grey, size: 20),
+                                      child: const Icon(LucideIcons.user,
+                                          color: Colors.grey, size: 20),
                                     ),
                           title: Text(
-                            widget.accountName, // Keep text format as-is (no capitalization)
+                            widget
+                                .accountName, // Keep text format as-is (no capitalization)
                             style: TextStyle(
-                              color: widget.isTelebirrTransfer ? Colors.black : (hasBank ? Colors.white : Colors.black), 
-                              fontWeight: FontWeight.bold, 
-                              fontSize: 18
-                            ),
+                                color: widget.isTelebirrTransfer
+                                    ? Colors.black
+                                    : (hasBank ? Colors.white : Colors.black),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 18),
                           ),
                           subtitle: widget.isTelebirrTransfer
                               ? Text(
                                   widget.accountNumber, // Phone number as-is
-                                  style: const TextStyle(color: Colors.grey, fontSize: 13),
+                                  style: const TextStyle(
+                                      color: Colors.grey, fontSize: 13),
                                 )
                               : hasBank
                                   ? Text(
                                       "${widget.bankName} (${widget.accountNumber})",
-                                      style: TextStyle(color: Colors.white.withOpacity(0.9), fontSize: 13),
+                                      style: TextStyle(
+                                          color: Colors.white.withValues(alpha: 0.9),
+                                          fontSize: 13),
                                     )
                                   : Text(
                                       widget.accountNumber,
-                                      style: const TextStyle(color: Colors.grey, fontSize: 13),
+                                      style: const TextStyle(
+                                          color: Colors.grey, fontSize: 13),
                                     ),
                         ),
                         Container(
@@ -389,19 +407,24 @@ class _BankAmountPageState extends State<BankAmountPage> {
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: const BorderRadius.vertical(bottom: Radius.circular(12)),
+                            borderRadius: const BorderRadius.vertical(
+                                bottom: Radius.circular(12)),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text("Amount", style: TextStyle(color: Colors.black, fontSize: 16)),
+                              const Text("Amount",
+                                  style: TextStyle(
+                                      color: Colors.black, fontSize: 16)),
                               const SizedBox(height: 4),
                               Row(
                                 children: [
                                   Text(
                                     _amount,
                                     style: const TextStyle(
-                                        fontSize: 28, fontWeight: FontWeight.bold, color: Colors.black),
+                                        fontSize: 28,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.black),
                                   ),
                                   const SizedBox(width: 2),
                                   Opacity(
@@ -413,12 +436,17 @@ class _BankAmountPageState extends State<BankAmountPage> {
                                     ),
                                   ),
                                   const Spacer(),
-                                  const Text("(ETB)", style: TextStyle(color: Colors.grey, fontSize: 12)),
+                                  const Text("(ETB)",
+                                      style: TextStyle(
+                                          color: Colors.grey, fontSize: 12)),
                                 ],
                               ),
                               // Conditionally show/hide balance for Telebirr Transfer
                               if (!widget.isTelebirrTransfer) ...[
-                                Divider(thickness: 0.5, height: 30, color: Colors.grey.withOpacity(0.2)),
+                                Divider(
+                                    thickness: 0.5,
+                                    height: 30,
+                                    color: Colors.grey.withValues(alpha: 0.2)),
                                 Text(
                                   "Balance: ${_formatBalance(_currentBalance)}(ETB)",
                                   style: const TextStyle(
@@ -440,7 +468,9 @@ class _BankAmountPageState extends State<BankAmountPage> {
                     child: Text(
                       "Add notes(optional)",
                       style: TextStyle(
-                        color: widget.isTelebirrTransfer ? const Color(0xFF708090) : _primaryGreen, // Slate color for Telebirr
+                        color: widget.isTelebirrTransfer
+                            ? const Color(0xFF708090)
+                            : _primaryGreen, // Slate color for Telebirr
                         fontSize: 14,
                       ),
                     ),
@@ -489,7 +519,7 @@ class _BankAmountPageState extends State<BankAmountPage> {
                                     double.tryParse(_amount) != null &&
                                     double.parse(_amount) > 0)
                                 ? _primaryGreen
-                                : _primaryGreen.withOpacity(0.5),
+                                : _primaryGreen.withValues(alpha: 0.5),
                             borderRadius: BorderRadius.circular(4),
                             child: InkWell(
                               onTap: (_amount.isNotEmpty &&
@@ -539,8 +569,10 @@ class _BankAmountPageState extends State<BankAmountPage> {
             onTap: () => _onKeyTap(label),
             child: Center(
               child: label == "back"
-                  ? const Icon(Icons.backspace_outlined, color: Colors.black54)
-                  : Text(label, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                  ? const Icon(LucideIcons.delete, color: Colors.black54)
+                  : Text(label,
+                      style: const TextStyle(
+                          fontSize: 22, fontWeight: FontWeight.bold)),
             ),
           ),
         ),

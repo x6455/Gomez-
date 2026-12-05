@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'dart:math' as math;
 import 'package:intl/intl.dart'; // ✅ For number formatting
 import 'processing_page.dart';
-import 'success_page.dart'; // Ensure this exists
+// Ensure this exists
 
 class PinDialog {
   static void show(
@@ -18,7 +19,8 @@ class PinDialog {
     String pin = "";
 
     // Format the amount string with commas
-    final formattedAmount = NumberFormat("#,##0.00").format(double.parse(amount));
+    final formattedAmount =
+        NumberFormat("#,##0.00").format(double.parse(amount));
 
     showGeneralDialog(
       context: context,
@@ -52,10 +54,10 @@ class PinDialog {
                     ),
                     child: Center(
                       child: SizedBox(
-                        width: 50,  // EXACT GIF WIDTH
+                        width: 50, // EXACT GIF WIDTH
                         height: 50, // EXACT GIF HEIGHT
                         child: Image.asset(
-                          'images/loading.gif', 
+                          'images/loading.gif',
                           fit: BoxFit.contain,
                         ),
                       ),
@@ -107,7 +109,7 @@ class PinDialog {
                       Align(
                         alignment: Alignment.topLeft,
                         child: IconButton(
-                          icon: const Icon(Icons.close),
+                          icon: const Icon(LucideIcons.x),
                           onPressed: () => Navigator.pop(context),
                         ),
                       ),
@@ -169,7 +171,8 @@ class PinDialog {
                     padding: EdgeInsets.zero,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 3,
                       childAspectRatio: 2.2,
                     ),
@@ -196,18 +199,21 @@ class PinDialog {
                               ? const Color(0xFFDDDDDD)
                               : Colors.white,
                           border: Border.all(
-                              color: Colors.grey.withOpacity(0.2), width: 0.5),
+                              color: Colors.grey.withValues(alpha: 0.2), width: 0.5),
                         ),
                         child: TextButton(
                           style: ButtonStyle(
                             splashFactory: NoSplash.splashFactory,
-                            overlayColor: MaterialStateProperty.all(Colors.transparent),
-                            backgroundColor: MaterialStateProperty.all(Colors.transparent),
-                            foregroundColor: MaterialStateProperty.all(Colors.black),
+                            overlayColor:
+                                WidgetStateProperty.all(Colors.transparent),
+                            backgroundColor:
+                                WidgetStateProperty.all(Colors.transparent),
+                            foregroundColor:
+                                WidgetStateProperty.all(Colors.black),
                           ),
                           onPressed: isDisabled ? null : () => onKeyTap(label),
                           child: label == "x"
-                              ? const Icon(Icons.backspace_outlined,
+                              ? const Icon(LucideIcons.delete,
                                   color: Colors.black)
                               : Text(label,
                                   style: const TextStyle(

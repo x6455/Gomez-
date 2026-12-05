@@ -7,7 +7,8 @@ class NotificationService {
   /// Initialize the notification plugin
   static Future<void> init() async {
     const AndroidInitializationSettings androidSettings =
-        AndroidInitializationSettings('notification_icon'); // <-- your drawable name, no @ or .png
+        AndroidInitializationSettings(
+            'notification_icon'); // <-- your drawable name, no @ or .png
 
     const InitializationSettings settings =
         InitializationSettings(android: androidSettings);
@@ -19,7 +20,8 @@ class NotificationService {
   static Future<void> showTransferSuccess({
     required String amount,
   }) async {
-    const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+    const AndroidNotificationDetails androidDetails =
+        AndroidNotificationDetails(
       'transfer_channel', // channel ID
       'Transfers', // channel name
       channelDescription: 'Bank transfer notifications', // channel description
@@ -30,7 +32,8 @@ class NotificationService {
       icon: 'notification_icon', // <-- small icon from res/drawable
     );
 
-    const NotificationDetails details = NotificationDetails(android: androidDetails);
+    const NotificationDetails details =
+        NotificationDetails(android: androidDetails);
 
     await _notifications.show(
       0, // notification ID

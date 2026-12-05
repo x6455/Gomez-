@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:telebirrbybr7/screens/main_screen.dart';
 
 class PinEntryPage extends StatefulWidget {
   final String correctPin;
-  
+
   const PinEntryPage({
-    super.key, 
+    super.key,
     required this.correctPin,
   });
 
@@ -21,14 +22,14 @@ class _PinEntryPageState extends State<PinEntryPage> {
 
   void _onNumberPress(String number) {
     if (_isLoading) return;
-    
+
     if (_pin.length < _pinLength) {
       setState(() {
         _pin += number;
         _errorText = null;
       });
     }
-    
+
     if (_pin.length == widget.correctPin.length) {
       if (_pin == widget.correctPin) {
         _showLoading();
@@ -36,7 +37,8 @@ class _PinEntryPageState extends State<PinEntryPage> {
         Future.delayed(const Duration(milliseconds: 500), () {
           setState(() {
             _pin = "";
-            _errorText = "The information you entered is incorrect. Please try again.";
+            _errorText =
+                "The information you entered is incorrect. Please try again.";
           });
         });
       }
@@ -87,7 +89,7 @@ class _PinEntryPageState extends State<PinEntryPage> {
 
   void _onBackspace() {
     if (_isLoading) return;
-    
+
     if (_pin.isNotEmpty) {
       setState(() {
         _pin = _pin.substring(0, _pin.length - 1);
@@ -105,8 +107,8 @@ class _PinEntryPageState extends State<PinEntryPage> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(
-            Icons.close, 
-            color: Color(0xFF757575), 
+            LucideIcons.x,
+            color: Color(0xFF757575),
             size: 22,
           ),
           onPressed: () => Navigator.pop(context),
@@ -118,13 +120,13 @@ class _PinEntryPageState extends State<PinEntryPage> {
           const Text(
             "Enter PIN",
             style: TextStyle(
-              fontSize: 22, 
+              fontSize: 22,
               fontWeight: FontWeight.w400,
               color: Color(0xFF424242),
             ),
           ),
           const SizedBox(height: 30),
-          
+
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: List.generate(widget.correctPin.length, (index) {
@@ -135,7 +137,8 @@ class _PinEntryPageState extends State<PinEntryPage> {
                 height: 13,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: isFilled ? const Color(0xFF8DC73F) : Colors.transparent,
+                  color:
+                      isFilled ? const Color(0xFF8DC73F) : Colors.transparent,
                   border: Border.all(
                     color: isFilled ? const Color(0xFF8DC73F) : Colors.black,
                     width: 0.5,
@@ -144,17 +147,17 @@ class _PinEntryPageState extends State<PinEntryPage> {
               );
             }),
           ),
-          
+
           const SizedBox(height: 25),
           const Text(
             "Forgot PIN",
             style: TextStyle(
-              color: Color(0xFF000000), 
-              fontSize: 16, 
+              color: Color(0xFF000000),
+              fontSize: 16,
               fontWeight: FontWeight.w700,
             ),
           ),
-          
+
           // Error message below "Forgot PIN"
           if (_errorText != null)
             Padding(
@@ -169,7 +172,7 @@ class _PinEntryPageState extends State<PinEntryPage> {
                 textAlign: TextAlign.center,
               ),
             ),
-          
+
           const Spacer(),
 
           Container(
@@ -181,7 +184,7 @@ class _PinEntryPageState extends State<PinEntryPage> {
                 _buildRow(['7', '8', '9']),
                 Row(
                   children: [
-                    const Expanded(child: SizedBox(height: 80)), 
+                    const Expanded(child: SizedBox(height: 80)),
                     _buildNumberButton('0'),
                     Expanded(
                       child: InkWell(
@@ -190,7 +193,8 @@ class _PinEntryPageState extends State<PinEntryPage> {
                         highlightColor: Colors.transparent,
                         child: const SizedBox(
                           height: 80,
-                          child: Icon(Icons.arrow_back, size: 30, color: Colors.black),
+                          child: Icon(LucideIcons.arrowLeft,
+                              size: 30, color: Colors.black),
                         ),
                       ),
                     ),
@@ -222,7 +226,7 @@ class _PinEntryPageState extends State<PinEntryPage> {
           child: Text(
             number,
             style: const TextStyle(
-              fontSize: 30, 
+              fontSize: 30,
               fontWeight: FontWeight.w700,
               color: Colors.black,
             ),

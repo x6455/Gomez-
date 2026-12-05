@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'transaction_records_page.dart';
 
 class TransactionHistoryPage extends StatelessWidget {
@@ -22,11 +23,11 @@ class TransactionHistoryPage extends StatelessWidget {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.more_horiz, color: Colors.black),
+            icon: const Icon(LucideIcons.ellipsis, color: Colors.black),
             onPressed: () {},
           ),
           IconButton(
-            icon: const Icon(Icons.cancel_outlined, color: Colors.black),
+            icon: const Icon(LucideIcons.circleX, color: Colors.black),
             onPressed: () => Navigator.pop(context),
           ),
           const SizedBox(width: 8),
@@ -35,35 +36,32 @@ class TransactionHistoryPage extends StatelessWidget {
       body: Column(
         children: [
           const SizedBox(height: 16),
-
-   _MenuCard(
-  imagePath: 'images/db.jpg',
-  title: 'Transaction Records',
-  imageWidth: 33,  // Image width only
-  imageHeight: 33, // Image height only
-  cardHeight: 80,  // Button/card height
-  onTap: () {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => const TransactionRecordsPage(),
-      ),
-    );
-  },
-),
-
-const SizedBox(height: 10),
-
-_MenuCard(
-  imagePath: 'images/receipt.jpg',
-  title: 'Mini Statement',
-  imageWidth: 50,  // Larger image
-  imageHeight: 50, // Larger image
-  cardHeight: 80,  // Same button/card height
-  onTap: () {
-    // TODO: Implement Mini Statement
-  },
-),       
+          _MenuCard(
+            imagePath: 'images/db.jpg',
+            title: 'Transaction Records',
+            imageWidth: 33, // Image width only
+            imageHeight: 33, // Image height only
+            cardHeight: 80, // Button/card height
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const TransactionRecordsPage(),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 10),
+          _MenuCard(
+            imagePath: 'images/receipt.jpg',
+            title: 'Mini Statement',
+            imageWidth: 50, // Larger image
+            imageHeight: 50, // Larger image
+            cardHeight: 80, // Same button/card height
+            onTap: () {
+              // TODO: Implement Mini Statement
+            },
+          ),
         ],
       ),
     );
@@ -122,7 +120,7 @@ class _MenuCard extends StatelessWidget {
               ),
               const Spacer(),
               Icon(
-                Icons.arrow_forward_ios,
+                LucideIcons.chevronRight,
                 size: 16,
                 color: Colors.grey.shade400,
               ),

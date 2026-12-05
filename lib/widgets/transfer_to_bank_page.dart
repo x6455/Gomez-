@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:dots_indicator/dots_indicator.dart';
 
 // 1. IMPORTS ADDED HERE
 import 'package:telebirrbybr7/screens/engage_page.dart'; // To access globalEngageList
@@ -26,7 +26,7 @@ class _TelebirrLoaderState extends State<TelebirrLoader>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1500), 
+      duration: const Duration(milliseconds: 1500),
     )..repeat();
 
     _rotationAnimation = CurvedAnimation(
@@ -53,7 +53,7 @@ class _TelebirrLoaderState extends State<TelebirrLoader>
           children: List.generate(8, (index) {
             double angle = (index * 45 - 90) * (math.pi / 180);
             double radius = 22.0;
-            double dotSize = 2.5 + (index * 1.6); 
+            double dotSize = 2.5 + (index * 1.6);
 
             return Positioned(
               left: 30 + radius * math.cos(angle) - (dotSize / 2),
@@ -175,7 +175,7 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
               width: 50,
               height: 50,
               child: Image.asset(
-                'images/loading.gif', 
+                'images/loading.gif',
                 fit: BoxFit.contain,
               ),
             ),
@@ -254,13 +254,13 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 15),
-              
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16.0),
                 child: TextField(
                   decoration: InputDecoration(
                     hintText: "Search",
-                    prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                    prefixIcon:
+                        const Icon(LucideIcons.search, color: Colors.grey),
                     filled: true,
                     fillColor: Colors.white,
                     contentPadding: EdgeInsets.zero,
@@ -272,7 +272,6 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
                 ),
               ),
               const SizedBox(height: 15),
-
               Expanded(
                 child: GridView.count(
                   crossAxisCount: 3,
@@ -280,27 +279,132 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
                   mainAxisSpacing: 12,
                   crossAxisSpacing: 12,
                   children: [
-                    _buildBankItem("Abay Bank", "images/abay.jpg", imageWidth: 70, imageHeight: 70,),
-                    _buildBankItem("Addis Bank S.C.", "images/addis.jpg", imageWidth: 50, imageHeight: 50,),
-                    _buildBankItem("Ahadu Bank", "images/ahadu.jpg", imageWidth: 70, imageHeight: 70,),
-                    _buildBankItem("Amhara Bank", "images/amara.jpg", imageWidth: 70, imageHeight: 70,),
-                    _buildBankItem("Awash Bank", "images/Awash.png", imageWidth: 45, imageHeight: 45,),
-                    _buildBankItem("Bank of Abyssinia", "images/abyssinia.jpg", imageWidth: 70, imageHeight: 70,),
-                    _buildBankItem("Birhan Bank", "images/birhan.jpg", imageWidth: 70, imageHeight: 70,),
-                    _buildBankItem("Bunna Bank", "images/bunna.jpg", imageWidth: 70, imageHeight: 70,),
-                    _buildBankItem("Commercial Bank of Ethiopia", "images/cbe.png", imageWidth: 45, imageHeight: 45,),
-                    _buildBankItem("Cooperative Bank of Oromia", "images/coop.jpg", imageWidth: 70, imageHeight: 70,),
-                    _buildBankItem("Dashen Bank", "images/dashen.png", imageWidth: 45, imageHeight: 45,),
-                    _buildBankItem("Global Bank Ethiopia", "images/global.jpg", imageWidth: 70, imageHeight: 70,),
-                    _buildBankItem("Enat Bank", "images/enat.jpg", imageWidth: 70, imageHeight: 70,),
-                    _buildBankItem("Gadda Bank", "images/geda.jpg", imageWidth: 70, imageHeight: 70,),
-                    _buildBankItem("Goh Betoch Bank", "images/goh.jpg", imageWidth: 70, imageHeight: 70,),
-                    _buildBankItem("Hibret Bank", "images/hibret.jpg", imageWidth: 70, imageHeight: 70,),
-                    _buildBankItem("Hijira Bank", "images/hijra.jpg", imageWidth: 70, imageHeight: 70,),
-                    _buildBankItem("Lion International Bank", "images/lion.jpg", imageWidth: 70, imageHeight: 70,),
-                    _buildBankItem("Nib International Bank", "images/nib.jpg", imageWidth: 70, imageHeight: 70,),
-                    _buildBankItem("Oromia Bank", "images/oro.jpg", imageWidth: 70, imageHeight: 70,),
-                    _buildBankItem("Rammis Bank", "images/ramis.jpg", imageWidth: 70, imageHeight: 70,),
+                    _buildBankItem(
+                      "Abay Bank",
+                      "images/abay.jpg",
+                      imageWidth: 70,
+                      imageHeight: 70,
+                    ),
+                    _buildBankItem(
+                      "Addis Bank S.C.",
+                      "images/addis.jpg",
+                      imageWidth: 50,
+                      imageHeight: 50,
+                    ),
+                    _buildBankItem(
+                      "Ahadu Bank",
+                      "images/ahadu.jpg",
+                      imageWidth: 70,
+                      imageHeight: 70,
+                    ),
+                    _buildBankItem(
+                      "Amhara Bank",
+                      "images/amara.jpg",
+                      imageWidth: 70,
+                      imageHeight: 70,
+                    ),
+                    _buildBankItem(
+                      "Awash Bank",
+                      "images/Awash.png",
+                      imageWidth: 45,
+                      imageHeight: 45,
+                    ),
+                    _buildBankItem(
+                      "Bank of Abyssinia",
+                      "images/abyssinia.jpg",
+                      imageWidth: 70,
+                      imageHeight: 70,
+                    ),
+                    _buildBankItem(
+                      "Birhan Bank",
+                      "images/birhan.jpg",
+                      imageWidth: 70,
+                      imageHeight: 70,
+                    ),
+                    _buildBankItem(
+                      "Bunna Bank",
+                      "images/bunna.jpg",
+                      imageWidth: 70,
+                      imageHeight: 70,
+                    ),
+                    _buildBankItem(
+                      "Commercial Bank of Ethiopia",
+                      "images/cbe.png",
+                      imageWidth: 45,
+                      imageHeight: 45,
+                    ),
+                    _buildBankItem(
+                      "Cooperative Bank of Oromia",
+                      "images/coop.jpg",
+                      imageWidth: 70,
+                      imageHeight: 70,
+                    ),
+                    _buildBankItem(
+                      "Dashen Bank",
+                      "images/dashen.png",
+                      imageWidth: 45,
+                      imageHeight: 45,
+                    ),
+                    _buildBankItem(
+                      "Global Bank Ethiopia",
+                      "images/global.jpg",
+                      imageWidth: 70,
+                      imageHeight: 70,
+                    ),
+                    _buildBankItem(
+                      "Enat Bank",
+                      "images/enat.jpg",
+                      imageWidth: 70,
+                      imageHeight: 70,
+                    ),
+                    _buildBankItem(
+                      "Gadda Bank",
+                      "images/geda.jpg",
+                      imageWidth: 70,
+                      imageHeight: 70,
+                    ),
+                    _buildBankItem(
+                      "Goh Betoch Bank",
+                      "images/goh.jpg",
+                      imageWidth: 70,
+                      imageHeight: 70,
+                    ),
+                    _buildBankItem(
+                      "Hibret Bank",
+                      "images/hibret.jpg",
+                      imageWidth: 70,
+                      imageHeight: 70,
+                    ),
+                    _buildBankItem(
+                      "Hijira Bank",
+                      "images/hijra.jpg",
+                      imageWidth: 70,
+                      imageHeight: 70,
+                    ),
+                    _buildBankItem(
+                      "Lion International Bank",
+                      "images/lion.jpg",
+                      imageWidth: 70,
+                      imageHeight: 70,
+                    ),
+                    _buildBankItem(
+                      "Nib International Bank",
+                      "images/nib.jpg",
+                      imageWidth: 70,
+                      imageHeight: 70,
+                    ),
+                    _buildBankItem(
+                      "Oromia Bank",
+                      "images/oro.jpg",
+                      imageWidth: 70,
+                      imageHeight: 70,
+                    ),
+                    _buildBankItem(
+                      "Rammis Bank",
+                      "images/ramis.jpg",
+                      imageWidth: 70,
+                      imageHeight: 70,
+                    ),
                   ],
                 ),
               ),
@@ -338,7 +442,7 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
               height: imageHeight,
               fit: BoxFit.contain,
               errorBuilder: (c, e, s) =>
-                  const Icon(Icons.account_balance, size: 30),
+                  const Icon(LucideIcons.landmark, size: 30),
             ),
             const SizedBox(height: 5),
             Padding(
@@ -368,7 +472,7 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(LucideIcons.arrowLeft, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -387,7 +491,7 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
             CarouselSlider(
               options: CarouselOptions(
                 autoPlay: true,
-                aspectRatio: 3.5, 
+                aspectRatio: 3.5,
                 viewportFraction: 0.92,
                 onPageChanged: (index, reason) {
                   setState(() {
@@ -406,7 +510,7 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
                       width: double.infinity,
                       errorBuilder: (context, error, stackTrace) => Container(
                         color: Colors.grey[300],
-                        child: const Icon(Icons.image_not_supported),
+                        child: const Icon(LucideIcons.imageOff),
                       ),
                     ),
                   ),
@@ -419,9 +523,9 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(sliderImages.length, (i) {
                   final isActive = i == _currentIndex;
-                  const color = Color.fromRGBO(141, 199, 63, 1); 
-                  const ringSize = 8.0;      
-                  const innerDotSize = 4.0;  
+                  const color = Color.fromRGBO(141, 199, 63, 1);
+                  const ringSize = 8.0;
+                  const innerDotSize = 4.0;
 
                   return Container(
                     margin: const EdgeInsets.symmetric(horizontal: 4.0),
@@ -470,7 +574,8 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
                     onTap: () => _showBankSelection(context),
                     child: Container(
                       height: 44,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
                       decoration: BoxDecoration(
                         border: Border.all(color: Colors.grey.shade300),
                         borderRadius: BorderRadius.circular(8),
@@ -481,13 +586,14 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
                           Text(
                             selectedBankName,
                             style: TextStyle(
-                              color: selectedBankName == 'Please Choose' 
-                                  ? Colors.grey.shade700 
+                              color: selectedBankName == 'Please Choose'
+                                  ? Colors.grey.shade700
                                   : Colors.black,
                               fontSize: 15,
                             ),
                           ),
-                          Icon(Icons.keyboard_arrow_down, color: Colors.grey.shade600, size: 22),
+                          Icon(LucideIcons.chevronDown,
+                              color: Colors.grey.shade600, size: 22),
                         ],
                       ),
                     ),
@@ -509,14 +615,16 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
                       style: const TextStyle(fontSize: 15),
                       decoration: InputDecoration(
                         hintText: 'Enter Account Number',
-                        hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 15),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        hintStyle: TextStyle(
+                            color: Colors.grey.shade500, fontSize: 15),
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
                         enabledBorder: OutlineInputBorder(
-                          borderSide: BorderSide(color: Colors.grey.shade500), 
+                          borderSide: BorderSide(color: Colors.grey.shade500),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderSide: const BorderSide(color: Colors.green), 
+                          borderSide: const BorderSide(color: Colors.green),
                           borderRadius: BorderRadius.circular(8),
                         ),
                       ),
@@ -529,7 +637,7 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
                     child: ElevatedButton(
                       onPressed: _isButtonEnabled ? _handleNextProcess : null,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: _isButtonEnabled 
+                        backgroundColor: _isButtonEnabled
                             ? const Color.fromRGBO(141, 199, 63, 1)
                             : Colors.grey.shade400,
                         disabledBackgroundColor: Colors.grey.shade300,
@@ -543,7 +651,8 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
                       ),
                       child: const Text(
                         'Next',
-                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.normal),
+                        style: TextStyle(
+                            fontSize: 17, fontWeight: FontWeight.normal),
                       ),
                     ),
                   ),
@@ -559,15 +668,18 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
                   children: [
                     const Text(
                       'Recent',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.normal),
+                      style: TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.normal),
                     ),
-                    Icon(Icons.delete_outline, color: Colors.grey.shade500, size: 20),
+                    Icon(LucideIcons.trash2,
+                        color: Colors.grey.shade500, size: 20),
                   ],
                 ),
               ),
               const SizedBox(height: 10),
               Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 5),
+                margin:
+                    const EdgeInsets.symmetric(horizontal: 16.0, vertical: 5),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
@@ -595,25 +707,36 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
   }
 
   TextStyle _labelStyle() => TextStyle(
-    color: Colors.grey.shade600, 
-    fontSize: 14, 
-    fontWeight: FontWeight.w200,
-  );
+        color: Colors.grey.shade600,
+        fontSize: 14,
+        fontWeight: FontWeight.w200,
+      );
 
-  Widget _buildRecentItem(String name, String details, String imagePath, {required bool isLast, required Map<String, String> data}) {
+  Widget _buildRecentItem(String name, String details, String imagePath,
+      {required bool isLast, required Map<String, String> data}) {
     return Column(
       children: [
         InkWell(
           onTap: () => _handleRecentTap(data),
           child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 1),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 1),
             leading: Image.asset(imagePath, width: 40, height: 40),
-            title: Text(name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.normal), overflow: TextOverflow.ellipsis),
-            subtitle: Text(details, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.normal), overflow: TextOverflow.ellipsis),
-            trailing: Icon(Icons.chevron_right, color: Colors.grey.shade400, size: 20),
+            title: Text(name,
+                style: const TextStyle(
+                    fontSize: 17, fontWeight: FontWeight.normal),
+                overflow: TextOverflow.ellipsis),
+            subtitle: Text(details,
+                style: const TextStyle(
+                    fontSize: 16, fontWeight: FontWeight.normal),
+                overflow: TextOverflow.ellipsis),
+            trailing: Icon(LucideIcons.chevronRight,
+                color: Colors.grey.shade400, size: 20),
           ),
         ),
-        if (!isLast) Divider(height: 1, thickness: 1, color: Colors.grey.shade200, indent: 70),
+        if (!isLast)
+          Divider(
+              height: 1, thickness: 1, color: Colors.grey.shade200, indent: 70),
       ],
     );
   }

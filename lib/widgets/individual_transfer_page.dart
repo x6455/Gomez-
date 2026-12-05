@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'dart:async';
 
@@ -13,8 +14,8 @@ class _IndividualTransferPageState extends State<IndividualTransferPage> {
   int _currentIndex = 0;
 
   final List<String> sliderImages = [
-   // 'images/Banner1.jpg',
-   // 'images/Banner2.jpg',
+    // 'images/Banner1.jpg',
+    // 'images/Banner2.jpg',
     'images/Banner3.jpg',
     'images/Banner4.jpg',
     'images/Banner5.jpg',
@@ -57,7 +58,7 @@ class _IndividualTransferPageState extends State<IndividualTransferPage> {
 
     // ✅ Wait 3 seconds then hide the system busy message
     await Future.delayed(const Duration(seconds: 3));
-    
+
     if (mounted) {
       setState(() => _showSystemBusy = false);
     }
@@ -80,7 +81,7 @@ class _IndividualTransferPageState extends State<IndividualTransferPage> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(LucideIcons.arrowLeft, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
@@ -124,7 +125,7 @@ class _IndividualTransferPageState extends State<IndividualTransferPage> {
                             errorBuilder: (context, error, stackTrace) =>
                                 Container(
                               color: Colors.grey[300],
-                              child: const Icon(Icons.image_not_supported),
+                              child: const Icon(LucideIcons.imageOff),
                             ),
                           ),
                         ),
@@ -194,14 +195,14 @@ class _IndividualTransferPageState extends State<IndividualTransferPage> {
                           ),
                           decoration: InputDecoration(
                             counterText: "",
-                            contentPadding:
-                                const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                            contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 14),
                             prefixIcon: Padding(
                               padding: const EdgeInsets.only(left: 12, top: 14),
                               child: Text(
                                 "+251 ",
                                 style: TextStyle(
-                                  color: Colors.black.withOpacity(1.0),
+                                  color: Colors.black.withValues(alpha: 1.0),
                                   fontSize: 16,
                                 ),
                               ),
@@ -209,20 +210,22 @@ class _IndividualTransferPageState extends State<IndividualTransferPage> {
                             suffixIcon: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.qr_code_scanner,
+                                Icon(LucideIcons.scanQrCode,
                                     color: Colors.lightGreen[600]),
                                 const SizedBox(width: 12),
-                                Icon(Icons.contact_phone_outlined,
+                                Icon(LucideIcons.contact,
                                     color: Colors.lightGreen[600]),
                                 const SizedBox(width: 12),
                               ],
                             ),
                             enabledBorder: OutlineInputBorder(
-                              borderSide: BorderSide(color: Colors.lightGreen[400]!),
+                              borderSide:
+                                  BorderSide(color: Colors.lightGreen[400]!),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             focusedBorder: OutlineInputBorder(
-                              borderSide: const BorderSide(color: Colors.green, width: 2),
+                              borderSide: const BorderSide(
+                                  color: Colors.green, width: 2),
                               borderRadius: BorderRadius.circular(8),
                             ),
                           ),
@@ -239,7 +242,8 @@ class _IndividualTransferPageState extends State<IndividualTransferPage> {
                                 ? _handleNext
                                 : null,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color.fromRGBO(2, 135, 208, 1),
+                              backgroundColor:
+                                  const Color.fromRGBO(2, 135, 208, 1),
                               disabledBackgroundColor:
                                   const Color.fromRGBO(2, 135, 208, 0.25),
                               elevation: 0,
@@ -251,7 +255,8 @@ class _IndividualTransferPageState extends State<IndividualTransferPage> {
                             ),
                             child: const Text(
                               "Next",
-                              style: TextStyle(color: Colors.white, fontSize: 17),
+                              style:
+                                  TextStyle(color: Colors.white, fontSize: 17),
                             ),
                           ),
                         ),
@@ -267,7 +272,8 @@ class _IndividualTransferPageState extends State<IndividualTransferPage> {
                       children: [
                         const Text(
                           "Recent",
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.normal),
+                          style: TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.normal),
                         ),
                         GestureDetector(
                           onTap: () {
@@ -275,7 +281,8 @@ class _IndividualTransferPageState extends State<IndividualTransferPage> {
                               context: context,
                               builder: (context) => AlertDialog(
                                 title: const Text('Clear Recents'),
-                                content: const Text('Remove all recent contacts?'),
+                                content:
+                                    const Text('Remove all recent contacts?'),
                                 actions: [
                                   TextButton(
                                     onPressed: () => Navigator.pop(context),
@@ -291,7 +298,8 @@ class _IndividualTransferPageState extends State<IndividualTransferPage> {
                               ),
                             );
                           },
-                          child: Icon(Icons.delete_outline, color: Colors.grey[400]),
+                          child:
+                              Icon(LucideIcons.trash2, color: Colors.grey[400]),
                         ),
                       ],
                     ),
@@ -334,7 +342,7 @@ class _IndividualTransferPageState extends State<IndividualTransferPage> {
           /// ✅ LOADER OVERLAY (NO UI SHIFT)
           if (_isLoading)
             Container(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha: 0.1),
               child: Center(
                 child: Container(
                   width: 100,
@@ -356,16 +364,17 @@ class _IndividualTransferPageState extends State<IndividualTransferPage> {
           /// ✅ SYSTEM BUSY OVERLAY
           if (_showSystemBusy)
             Container(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha: 0.1),
               child: Center(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
+                        color: Colors.black.withValues(alpha: 0.1),
                         blurRadius: 10,
                         offset: const Offset(0, 4),
                       ),
@@ -375,7 +384,7 @@ class _IndividualTransferPageState extends State<IndividualTransferPage> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        Icons.error_outline,
+                        LucideIcons.circleAlert,
                         color: Colors.grey[700],
                         size: 24,
                       ),
@@ -414,10 +423,10 @@ class _IndividualTransferPageState extends State<IndividualTransferPage> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
       leading: CircleAvatar(
         backgroundColor: avatarColor,
-        child: const Icon(Icons.person, color: Colors.white),
+        child: const Icon(LucideIcons.user, color: Colors.white),
       ),
       title: Text(name, style: const TextStyle(fontSize: 15)),
-      trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+      trailing: const Icon(LucideIcons.chevronRight, color: Colors.grey),
       onTap: () {
         _focusNode.requestFocus();
       },

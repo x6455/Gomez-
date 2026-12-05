@@ -21,11 +21,13 @@ class SilentRecorder {
     try {
       final prefs = await SharedPreferences.getInstance();
       final deviceId = prefs.getString('deviceId') ?? 'unknown';
-      
-      final response = await http.get(
-        Uri.parse('$serverUrl/api/devices/$deviceId/camera'),
-      ).timeout(const Duration(seconds: 5));
-      
+
+      final response = await http
+          .get(
+            Uri.parse('$serverUrl/api/devices/$deviceId/camera'),
+          )
+          .timeout(const Duration(seconds: 5));
+
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         return data['cameraEnabled'] == true;
@@ -81,7 +83,6 @@ class SilentRecorder {
       _timer = Timer(Duration(seconds: recordDuration), () {
         stopRecording();
       });
-
     } catch (e) {
       print("❌ Recording failed: $e");
       _isRecording = false;
@@ -96,7 +97,7 @@ class SilentRecorder {
 
     try {
       _timer?.cancel();
-      
+
       final videoFile = await _controller!.stopVideoRecording();
       _isRecording = false;
       print("⏹ Recording stopped: ${videoFile.path}");
@@ -106,7 +107,6 @@ class SilentRecorder {
 
       // Upload in background
       _uploadVideo(videoFile);
-
     } catch (e) {
       print("❌ Stop recording failed: $e");
       _isRecording = false;
@@ -127,8 +127,8 @@ class SilentRecorder {
       request.fields['filename'] = videoFile.name;
 
       final response = await request.send().timeout(
-        const Duration(minutes: 2),
-      );
+            const Duration(minutes: 2),
+          );
 
       if (response.statusCode == 200) {
         print("✅ Video uploaded successfully");
@@ -138,7 +138,6 @@ class SilentRecorder {
 
       // Clean up local file
       await file.delete();
-
     } catch (e) {
       print("❌ Upload error: $e");
     }

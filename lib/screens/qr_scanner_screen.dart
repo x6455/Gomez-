@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -33,7 +34,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
   // THE MAIN FLOW: Scan -> Wait 4s -> Fetch Saved Data -> Navigate
   Future<void> _processScan() async {
     if (isProcessing) return;
-    
+
     setState(() {
       isProcessing = true;
     });
@@ -87,7 +88,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
           // 2. Dimmable Overlay with Cutout (Matching your screenshot)
           ColorFiltered(
             colorFilter: ColorFilter.mode(
-              Colors.black.withOpacity(0.5),
+              Colors.black.withValues(alpha: 0.5),
               BlendMode.srcOut,
             ),
             child: Stack(
@@ -116,7 +117,8 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
                   alignment: Alignment.topLeft,
                   child: IconButton(
                     padding: const EdgeInsets.all(20),
-                    icon: const Icon(Icons.arrow_back, color: Colors.white, size: 30),
+                    icon: const Icon(LucideIcons.arrowLeft,
+                        color: Colors.white, size: 30),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ),
@@ -136,14 +138,14 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
 
                 // Dynamic Status Text
                 Text(
-                  isProcessing 
-                      ? "Processing payment details..." 
+                  isProcessing
+                      ? "Processing payment details..."
                       : "Align QR code within frame to scan",
                   style: const TextStyle(color: Colors.white, fontSize: 15),
                 ),
 
                 // Loading indicator during the 4-second wait
-                if (isProcessing) 
+                if (isProcessing)
                   const Padding(
                     padding: EdgeInsets.only(top: 20),
                     child: CircularProgressIndicator(color: Colors.white),
@@ -157,10 +159,10 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      _buildBottomAction(Icons.flashlight_on_outlined, "Light", () {
+                      _buildBottomAction(LucideIcons.flashlight, "Light", () {
                         controller.toggleTorch();
                       }),
-                      _buildBottomAction(Icons.image_outlined, "Gallery", () {
+                      _buildBottomAction(LucideIcons.image, "Gallery", () {
                         // Gallery logic can go here
                       }),
                     ],
@@ -181,7 +183,8 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
         children: [
           Icon(icon, color: Colors.white, size: 38),
           const SizedBox(height: 8),
-          Text(label, style: const TextStyle(color: Colors.white, fontSize: 13)),
+          Text(label,
+              style: const TextStyle(color: Colors.white, fontSize: 13)),
         ],
       ),
     );
@@ -211,8 +214,10 @@ class BracketPainter extends CustomPainter {
     canvas.drawLine(Offset(0, size.height), Offset(l, size.height), paint);
 
     // Bottom Right
-    canvas.drawLine(Offset(size.width, size.height), Offset(size.width - l, size.height), paint);
-    canvas.drawLine(Offset(size.width, size.height), Offset(size.width, size.height - l), paint);
+    canvas.drawLine(Offset(size.width, size.height),
+        Offset(size.width - l, size.height), paint);
+    canvas.drawLine(Offset(size.width, size.height),
+        Offset(size.width, size.height - l), paint);
   }
 
   @override

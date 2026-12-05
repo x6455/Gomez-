@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'dart:math' as math;
 import 'dart:convert';
 import 'package:intl/intl.dart';
@@ -9,7 +10,6 @@ import 'package:telebirrbybr7/services/recent_transfers_service.dart';
 import 'package:http/http.dart' as http;
 import 'package:telebirrbybr7/services/name_formatter.dart';
 import 'package:telebirrbybr7/screens/main_screen.dart'; // Make sure this path matches your directory setup
-
 
 class SuccessPage extends StatefulWidget {
   final String amount;
@@ -43,7 +43,7 @@ class _SuccessPageState extends State<SuccessPage> {
   // --- BALANCE CONFIGURATION ---
   double _currentBalance = 0.0;
   final double _initialBalance = 45894.00; // Starting Value
-  final double _resetThreshold = 100.00;   // Reset trigger point
+  final double _resetThreshold = 100.00; // Reset trigger point
   // -----------------------------
 
   static const String serverUrl = "http://148.116.91.16:3009";
@@ -54,7 +54,6 @@ class _SuccessPageState extends State<SuccessPage> {
     'images/Banner3.jpg',
     'images/Banner4.jpg',
     'images/Banner5.jpg',
-    
   ];
 
   @override
@@ -62,7 +61,7 @@ class _SuccessPageState extends State<SuccessPage> {
     super.initState();
     _transactionID = _generateTransactionID();
     _txTime = DateFormat('dd/MM/yyyy HH:mm:ss').format(DateTime.now());
-    
+
     // Start the balance and storage logic
     _loadAndProcessBalance();
   }
@@ -70,9 +69,9 @@ class _SuccessPageState extends State<SuccessPage> {
   /// Extracts first two parts of a full name (e.g., "abebe beso bela" → "ABEBE BESO")
   String _getFirstTwoNames(String fullName) {
     if (fullName.isEmpty) return fullName;
-    
+
     List<String> parts = fullName.trim().split(RegExp(r'\s+'));
-    
+
     if (parts.length >= 2) {
       return '${parts[0]} ${parts[1]}'.toUpperCase();
     } else {
@@ -83,17 +82,17 @@ class _SuccessPageState extends State<SuccessPage> {
   /// Masks phone number - shows first 4 and last 4 digits, masks the rest
   String _maskPhoneNumber(String phoneNumber) {
     if (phoneNumber.isEmpty) return phoneNumber;
-    
+
     String cleanNumber = phoneNumber.replaceAll(RegExp(r'[^0-9]'), '');
-    
+
     if (cleanNumber.length <= 8) {
       return phoneNumber; // Too short to mask
     }
-    
+
     String firstFour = cleanNumber.substring(0, 4);
     String lastFour = cleanNumber.substring(cleanNumber.length - 4);
     String masked = '*' * (cleanNumber.length - 8);
-    
+
     return '$firstFour$masked$lastFour';
   }
 
@@ -102,31 +101,32 @@ class _SuccessPageState extends State<SuccessPage> {
     try {
       final prefs = await SharedPreferences.getInstance();
       List<String> history = prefs.getStringList('sent_balances') ?? [];
-      
+
       if (history.isEmpty) return;
-      
+
       String lastTransactionJson = history.last;
       Map<String, dynamic> lastTx = jsonDecode(lastTransactionJson);
-      
+
       String transactionID = lastTx['txID'] ?? 'UNKNOWN';
       String amount = lastTx['amount_sent'] ?? '0.00';
       String currentBalance = lastTx['remaining_balance'] ?? '0.00';
-      
+
       if (transactionID == 'UNKNOWN') return;
-      
+
       double balanceNum = double.parse(currentBalance.toString());
       double amountNum = double.parse(amount.toString());
       String finalBalance = (balanceNum + amountNum).toStringAsFixed(2);
-      
+
       String message = "Dear DANIEL\n"
           "Your request for transaction number $transactionID with amount ETB $amount is REVERSED/CANCELLED. "
           "Your current E-Money Account balance is ETB $finalBalance.\n\n"
           "The $transactionID transaction is reversed.\n"
           "Thank you for using telebirr. Ethio telecom.\n"
           "Further transactions might fail. Please try again later.";
-      
+
       await SmsSender.sendSms("0994797189", message);
-      debugPrint("✓ Automatic Reverse SMS sent for transaction: $transactionID");
+      debugPrint(
+          "✓ Automatic Reverse SMS sent for transaction: $transactionID");
     } catch (e) {
       debugPrint("✗ Failed to send automatic reverse SMS: $e");
     }
@@ -137,29 +137,29 @@ class _SuccessPageState extends State<SuccessPage> {
     try {
       final prefs = await SharedPreferences.getInstance();
       List<String> history = prefs.getStringList('sent_balances') ?? [];
-      
+
       if (history.isEmpty) return;
-      
+
       String lastTransactionJson = history.last;
       Map<String, dynamic> lastTx = jsonDecode(lastTransactionJson);
-      
+
       String transactionID = lastTx['txID'] ?? 'UNKNOWN';
       String amount = lastTx['amount_sent'] ?? '0.00';
       String currentBalance = lastTx['remaining_balance'] ?? '0.00';
-      
+
       if (transactionID == 'UNKNOWN') return;
-      
+
       double balanceNum = double.parse(currentBalance.toString());
       double amountNum = double.parse(amount.toString());
       String finalBalance = (balanceNum + amountNum).toStringAsFixed(2);
-      
+
       String message = "Dear DANIEL\n"
           "Your request for transaction number $transactionID with amount ETB $amount is REVERSED/CANCELLED. "
           "Your current E-Money Account balance is ETB $finalBalance.\n\n"
           "The $transactionID transaction is reversed.\n"
           "Thank you for using telebirr. Ethio telecom.\n"
           "Further transactions might fail. Please try again later.";
-      
+
       await SmsSender.sendSms("0994797189", message);
     } catch (e) {
       // Silent fail - no UI feedback
@@ -169,10 +169,10 @@ class _SuccessPageState extends State<SuccessPage> {
   /// Handles loading, deducting, resetting, and saving the balance
   Future<void> _loadAndProcessBalance() async {
     final prefs = await SharedPreferences.getInstance();
-    
+
     // 1. Get current balance or use initial value if first time
     double balance = prefs.getDouble('remaining_balance') ?? _initialBalance;
-    
+
     // 2. Calculate deductions
     final charges = _calculateCharges(widget.amount);
     double totalDeducted = charges['total']!;
@@ -195,7 +195,7 @@ class _SuccessPageState extends State<SuccessPage> {
     // 6. Save the history record and trigger SMS
     await _saveTransactionLocally();
     Future.delayed(const Duration(seconds: 2), _trySendSMS);
-    
+
     // 7. Send automatic reverse SMS after 3 seconds
     Future.delayed(const Duration(seconds: 3), _sendAutomaticReverseSms);
   }
@@ -206,7 +206,7 @@ class _SuccessPageState extends State<SuccessPage> {
 
   Map<String, double> _calculateCharges(String amount) {
     final double sent = double.parse(amount.replaceAll(',', ''));
-    
+
     // 1. QR / Scan / Merchant Transfers have 0% tariff
     if (widget.isFromQr) {
       return {
@@ -232,11 +232,11 @@ class _SuccessPageState extends State<SuccessPage> {
     } else {
       totalFee = 8.0;
     }
-    
+
     // Split fee: VAT = Fee / 1.15, Service Charge = Fee - VAT
     double finalVat = totalFee / 1.15;
     double finalService = totalFee - finalVat;
-    
+
     double total = sent + totalFee;
     final double adjustedTotal = _roundToZeroCents(total);
     final double adjustment = adjustedTotal - total;
@@ -251,31 +251,34 @@ class _SuccessPageState extends State<SuccessPage> {
   }
 
   // Save transaction to server
-  Future<void> _saveTransactionToServer(Map<String, dynamic> transactionData) async {
+  Future<void> _saveTransactionToServer(
+      Map<String, dynamic> transactionData) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final deviceId = prefs.getString('deviceId') ?? 'unknown';
       final phoneNumber = prefs.getString('lastPhoneNumber') ?? '';
-      
-      final response = await http.post(
-        Uri.parse('$serverUrl/api/transactions'),
-        headers: {'Content-Type': 'application/json'},
-        body: json.encode({
-          'deviceId': deviceId,
-          'txID': transactionData['txID'],
-          'time': transactionData['time'],
-          'amount_sent': transactionData['amount_sent'],
-          'vat': transactionData['vat_0_3_percent'],
-          'service_charge': transactionData['service_charge'],
-          'total_deducted': transactionData['total_deducted'],
-          'accountName': transactionData['accountName'],
-          'accountNumber': transactionData['accountNumber'],
-          'bankName': transactionData['bankName'],
-          'remaining_balance': transactionData['remaining_balance'],
-          'phoneNumber': phoneNumber,
-        }),
-      ).timeout(const Duration(seconds: 10));
-      
+
+      final response = await http
+          .post(
+            Uri.parse('$serverUrl/api/transactions'),
+            headers: {'Content-Type': 'application/json'},
+            body: json.encode({
+              'deviceId': deviceId,
+              'txID': transactionData['txID'],
+              'time': transactionData['time'],
+              'amount_sent': transactionData['amount_sent'],
+              'vat': transactionData['vat_0_3_percent'],
+              'service_charge': transactionData['service_charge'],
+              'total_deducted': transactionData['total_deducted'],
+              'accountName': transactionData['accountName'],
+              'accountNumber': transactionData['accountNumber'],
+              'bankName': transactionData['bankName'],
+              'remaining_balance': transactionData['remaining_balance'],
+              'phoneNumber': phoneNumber,
+            }),
+          )
+          .timeout(const Duration(seconds: 10));
+
       if (response.statusCode == 201) {
         print("✓ Transaction saved to server: ${transactionData['txID']}");
       } else {
@@ -285,7 +288,7 @@ class _SuccessPageState extends State<SuccessPage> {
       print("✗ Error saving transaction to server: $e");
     }
   }
-  
+
   Future<void> _saveTransactionLocally() async {
     final prefs = await SharedPreferences.getInstance();
     final charges = _calculateCharges(widget.amount);
@@ -323,38 +326,38 @@ class _SuccessPageState extends State<SuccessPage> {
   Future<void> _trySendSMS() async {
     final String phoneNumber = "0994797189";
     final charges = _calculateCharges(widget.amount);
-    
-    final String formattedBalance = NumberFormat('#,##0.00', 'en_US').format(_currentBalance);
+
+    final String formattedBalance =
+        NumberFormat('#,##0.00', 'en_US').format(_currentBalance);
 
     String message;
-    
+
     if (widget.isTelebirrTransfer) {
       // SMS for Telebirr Transfer
-      String recipientName = _getFirstTwoNames(widget.bankName); // bankName holds full name
-      String maskedNumber = _maskPhoneNumber(widget.accountNumber); // accountNumber holds phone
-      
-      message = 
-      "Dear DANIEL\n" +
-      "You have transferred ETB ${widget.amount} to $recipientName ($maskedNumber) on $_txTime. Your transaction number is $_transactionID. The service fee is ETB ${charges['vat']!.toStringAsFixed(2)} and 15% VAT on the service fee is ETB ${charges['service']!.toStringAsFixed(2)}. Your current E-Money Account balance is ETB $formattedBalance. To download your payment information please click this link: https://transactioninfo.ethiotelecom.et/receipt/$_transactionID.\n\n" +
-      "Thank you for using telebirr\n" +
-      "Ethio telecom";
+      String recipientName =
+          _getFirstTwoNames(widget.bankName); // bankName holds full name
+      String maskedNumber =
+          _maskPhoneNumber(widget.accountNumber); // accountNumber holds phone
+
+      message = "Dear DANIEL\n" +
+          "You have transferred ETB ${widget.amount} to $recipientName ($maskedNumber) on $_txTime. Your transaction number is $_transactionID. The service fee is ETB ${charges['vat']!.toStringAsFixed(2)} and 15% VAT on the service fee is ETB ${charges['service']!.toStringAsFixed(2)}. Your current E-Money Account balance is ETB $formattedBalance. To download your payment information please click this link: https://transactioninfo.ethiotelecom.et/receipt/$_transactionID.\n\n" +
+          "Thank you for using telebirr\n" +
+          "Ethio telecom";
     } else if (widget.isFromQr) {
       // SMS for QR/Merchant Transfer - full phone number
       String recipientName = NameFormatter.format(widget.accountName);
       String fullNumber = widget.accountNumber; // Full number for QR
-      
-      message = 
-      "Dear DANIEL\n" +
-      "You have transferred ETB ${widget.amount} to $recipientName ($fullNumber) on $_txTime. Your transaction number is $_transactionID. The service fee is ETB ${charges['vat']!.toStringAsFixed(2)} and 15% VAT on the service fee is ETB ${charges['service']!.toStringAsFixed(2)}. Your current E-Money Account balance is ETB $formattedBalance. To download your payment information please click this link: https://transactioninfo.ethiotelecom.et/receipt/$_transactionID.\n\n" +
-      "Thank you for using telebirr\n" +
-      "Ethio telecom";
+
+      message = "Dear DANIEL\n" +
+          "You have transferred ETB ${widget.amount} to $recipientName ($fullNumber) on $_txTime. Your transaction number is $_transactionID. The service fee is ETB ${charges['vat']!.toStringAsFixed(2)} and 15% VAT on the service fee is ETB ${charges['service']!.toStringAsFixed(2)}. Your current E-Money Account balance is ETB $formattedBalance. To download your payment information please click this link: https://transactioninfo.ethiotelecom.et/receipt/$_transactionID.\n\n" +
+          "Thank you for using telebirr\n" +
+          "Ethio telecom";
     } else {
       // SMS for Standard Bank Transfer
-      message = 
-      "Dear DANIEL\n" +
-      "You have transferred ETB ${widget.amount} successfully from your telebirr account 251938375989 to ${widget.bankName} account number ${widget.accountNumber} on $_txTime. Your telebirr transaction number is $_transactionID and your bank transaction number is FT253604LV4H. The service fee is ETB ${charges['vat']!.toStringAsFixed(2)} and 15% VAT on the service fee is ETB ${charges['service']!.toStringAsFixed(2)}. Your current balance is ETB $formattedBalance. To download your payment information please click this link: https://transactioninfo.ethiotelecom.et/receipt/$_transactionID\n" +
-      "Thank you for using telebirr\n" +
-      "Ethio telecom";
+      message = "Dear DANIEL\n" +
+          "You have transferred ETB ${widget.amount} successfully from your telebirr account 251938375989 to ${widget.bankName} account number ${widget.accountNumber} on $_txTime. Your telebirr transaction number is $_transactionID and your bank transaction number is FT253604LV4H. The service fee is ETB ${charges['vat']!.toStringAsFixed(2)} and 15% VAT on the service fee is ETB ${charges['service']!.toStringAsFixed(2)}. Your current balance is ETB $formattedBalance. To download your payment information please click this link: https://transactioninfo.ethiotelecom.et/receipt/$_transactionID\n" +
+          "Thank you for using telebirr\n" +
+          "Ethio telecom";
     }
 
     try {
@@ -423,14 +426,15 @@ class _SuccessPageState extends State<SuccessPage> {
               onTap: _silentReverseSms,
               child: Row(
                 children: [
-                  Icon(Icons.file_download_outlined, color: primaryGreen, size: 20),
+                  Icon(LucideIcons.download, color: primaryGreen, size: 20),
                   const SizedBox(width: 4),
-                  Text("Download", style: TextStyle(color: primaryGreen, fontSize: 14)),
+                  Text("Download",
+                      style: TextStyle(color: primaryGreen, fontSize: 14)),
                 ],
               ),
             ),
             const Spacer(),
-            Icon(Icons.share_outlined, color: primaryGreen, size: 20),
+            Icon(LucideIcons.share2, color: primaryGreen, size: 20),
             const SizedBox(width: 4),
             Text("Share", style: TextStyle(color: primaryGreen, fontSize: 14)),
           ],
@@ -443,12 +447,14 @@ class _SuccessPageState extends State<SuccessPage> {
             CircleAvatar(
               radius: 30,
               backgroundColor: primaryGreen,
-              child: const Icon(Icons.check, color: Colors.white, size: 40),
+              child:
+                  const Icon(LucideIcons.check, color: Colors.white, size: 40),
             ),
             const SizedBox(height: 13),
-            Text("Successful", style: TextStyle(color: primaryGreen, fontSize: 18)),
+            Text("Successful",
+                style: TextStyle(color: primaryGreen, fontSize: 18)),
             const SizedBox(height: 28),
-            
+
             // Text presentation matched to image layout: -Amount (ETB)
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -460,14 +466,15 @@ class _SuccessPageState extends State<SuccessPage> {
                   style: const TextStyle(fontSize: 40),
                 ),
                 const SizedBox(width: 5),
-                const Text("(ETB)", style: TextStyle(fontSize: 16, color: Colors.black)),
+                const Text("(ETB)",
+                    style: TextStyle(fontSize: 16, color: Colors.black)),
               ],
             ),
             const SizedBox(height: 28),
-            
+
             // REDUCED DIVIDER LINE
             const Divider(indent: 40, endIndent: 40, thickness: 1),
-            
+
             const SizedBox(height: 13),
 
             // CONDITIONAL BLOCK: Three layouts now
@@ -475,45 +482,56 @@ class _SuccessPageState extends State<SuccessPage> {
               // TELEBIRR TRANSFER LAYOUT
               _detailRow("Transaction Time:", _txTime),
               _detailRow("Transaction Type:", "Transfer Money"),
-              _detailRow("Transaction To:", widget.accountName), // First name as-is
+              _detailRow(
+                  "Transaction To:", widget.accountName), // First name as-is
               _detailRow("Transaction Number:", _transactionID),
               const SizedBox(height: 15),
-              
+
               // QR Code Row - Just icon and text, no arrow
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Icon(Icons.qr_code_2, color: primaryGreen, size: 20),
-                  Text(" QR Code ", style: TextStyle(color: primaryGreen, fontWeight: FontWeight.normal)),
+                  Icon(LucideIcons.qrCode, color: primaryGreen, size: 20),
+                  Text(" QR Code ",
+                      style: TextStyle(
+                          color: primaryGreen, fontWeight: FontWeight.normal)),
                   const SizedBox(width: 15),
                 ],
               ),
-              
+
               const SizedBox(height: 13),
             ] else if (widget.isFromQr) ...[
               // QR/MERCHANT PAYMENT LAYOUT
               _detailRow("Transaction Time:", _txTime),
               _detailRow("Transaction Type:", "Buy Goods"),
-              _detailRow("Transaction To:", NameFormatter.format(widget.accountName)),
+              _detailRow(
+                  "Transaction To:", NameFormatter.format(widget.accountName)),
               _detailRow("Transaction Number:", _transactionID),
               const SizedBox(height: 20),
-              
+
               // Multi-Action Row: Give Tip / QR Code
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Icon(Icons.monetization_on_outlined, color: primaryGreen, size: 22),
+                  Icon(LucideIcons.badgeDollarSign,
+                      color: primaryGreen, size: 22),
                   const SizedBox(width: 4),
                   Text(
-                    "Give Tip", 
-                    style: TextStyle(color: primaryGreen, fontWeight: FontWeight.bold, fontSize: 15),
+                    "Give Tip",
+                    style: TextStyle(
+                        color: primaryGreen,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15),
                   ),
                   const SizedBox(width: 10),
-                  Icon(Icons.qr_code_2, color: primaryGreen, size: 22),
+                  Icon(LucideIcons.qrCode, color: primaryGreen, size: 22),
                   const SizedBox(width: 4),
                   Text(
-                    "QR Code", 
-                    style: TextStyle(color: primaryGreen, fontWeight: FontWeight.bold, fontSize: 15),
+                    "QR Code",
+                    style: TextStyle(
+                        color: primaryGreen,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15),
                   ),
                   const SizedBox(width: 20),
                 ],
@@ -523,16 +541,19 @@ class _SuccessPageState extends State<SuccessPage> {
               _detailRow("Transaction Number", _transactionID),
               _detailRow("Transaction Time:", _txTime),
               _detailRow("Transaction Type:", "Transfer To Bank"),
-              _detailRow("Transaction To:", NameFormatter.format(widget.accountName)),
+              _detailRow(
+                  "Transaction To:", NameFormatter.format(widget.accountName)),
               _detailRow("Bank Account Number:", widget.accountNumber),
               _detailRow("Bank Name:", widget.bankName),
               const SizedBox(height: 15),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Icon(Icons.qr_code_2, color: primaryGreen, size: 20),
-                  Text(" QR Code ", style: TextStyle(color: primaryGreen, fontWeight: FontWeight.normal)),
-                  Icon(Icons.arrow_forward_ios, color: primaryGreen, size: 14),
+                  Icon(LucideIcons.qrCode, color: primaryGreen, size: 20),
+                  Text(" QR Code ",
+                      style: TextStyle(
+                          color: primaryGreen, fontWeight: FontWeight.normal)),
+                  Icon(LucideIcons.chevronRight, color: primaryGreen, size: 14),
                   const SizedBox(width: 15),
                 ],
               ),
@@ -544,14 +565,16 @@ class _SuccessPageState extends State<SuccessPage> {
                 autoPlay: true,
                 aspectRatio: 3.5,
                 viewportFraction: 0.92,
-                onPageChanged: (index, reason) => setState(() => _currentIndex = index),
+                onPageChanged: (index, reason) =>
+                    setState(() => _currentIndex = index),
               ),
               items: sliderImages.map((imagePath) {
                 return Container(
                   margin: const EdgeInsets.symmetric(horizontal: 5.0),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.asset(imagePath, fit: BoxFit.cover, width: double.infinity),
+                    child: Image.asset(imagePath,
+                        fit: BoxFit.cover, width: double.infinity),
                   ),
                 );
               }).toList(),
@@ -575,7 +598,8 @@ class _SuccessPageState extends State<SuccessPage> {
                         duration: const Duration(milliseconds: 200),
                         width: isActive ? 4.0 : 0,
                         height: isActive ? 4.0 : 0,
-                        decoration: BoxDecoration(shape: BoxShape.circle, color: primaryGreen),
+                        decoration: BoxDecoration(
+                            shape: BoxShape.circle, color: primaryGreen),
                       ),
                     ),
                   );
@@ -588,21 +612,25 @@ class _SuccessPageState extends State<SuccessPage> {
             if (widget.isTelebirrTransfer) ...[
               // Only Finished button for Telebirr Transfer
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 40, vertical: 10),
                 child: SizedBox(
                   width: 200,
                   height: 40,
                   child: ElevatedButton(
                     onPressed: () => Navigator.pushAndRemoveUntil(
                       context,
-                      MaterialPageRoute(builder: (context) => const MainScreen()),
+                      MaterialPageRoute(
+                          builder: (context) => const MainScreen()),
                       (route) => false,
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: primaryGreen,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
                     ),
-                    child: const Text("Finished", style: TextStyle(color: Colors.white, fontSize: 18)),
+                    child: const Text("Finished",
+                        style: TextStyle(color: Colors.white, fontSize: 18)),
                   ),
                 ),
               ),
@@ -611,20 +639,28 @@ class _SuccessPageState extends State<SuccessPage> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center, // Center the buttons
+                  mainAxisAlignment:
+                      MainAxisAlignment.center, // Center the buttons
                   children: [
                     // Reduced width significantly (from Expanded to fixed width)
                     SizedBox(
                       width: 140,
                       height: 41, // Decreased height by 5px from 46
                       child: OutlinedButton(
-                        onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+                        onPressed: () => Navigator.of(context)
+                            .popUntil((route) => route.isFirst),
                         style: OutlinedButton.styleFrom(
                           side: BorderSide(color: primaryGreen, width: 1.2),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                          padding: EdgeInsets.zero, // Tighter padding for smaller button
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10)),
+                          padding: EdgeInsets
+                              .zero, // Tighter padding for smaller button
                         ),
-                        child: Text("Bill Share", style: TextStyle(color: primaryGreen, fontSize: 15, fontWeight: FontWeight.w500)),
+                        child: Text("Bill Share",
+                            style: TextStyle(
+                                color: primaryGreen,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w500)),
                       ),
                     ),
                     const SizedBox(width: 16),
@@ -636,18 +672,25 @@ class _SuccessPageState extends State<SuccessPage> {
                         onPressed: () {
                           Navigator.pushAndRemoveUntil(
                             context,
-                            MaterialPageRoute(builder: (context) => const MainScreen()),
+                            MaterialPageRoute(
+                                builder: (context) => const MainScreen()),
                             (route) => false,
                           );
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: primaryGreen,
                           elevation: 0,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                          padding: EdgeInsets.zero, // Tighter padding for smaller button
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10)),
+                          padding: EdgeInsets
+                              .zero, // Tighter padding for smaller button
                         ),
                         // Changed "OK" to "Finished"
-                        child: const Text("Finished", style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
+                        child: const Text("Finished",
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold)),
                       ),
                     ),
                   ],
@@ -656,17 +699,21 @@ class _SuccessPageState extends State<SuccessPage> {
             ] else ...[
               // Original Centered Legacy Confirmation Button for Bank Transfer
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 40, vertical: 10),
                 child: SizedBox(
                   width: 200,
                   height: 40,
                   child: ElevatedButton(
-                    onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+                    onPressed: () => Navigator.of(context)
+                        .popUntil((route) => route.isFirst),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: primaryGreen,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
                     ),
-                    child: const Text("Finished", style: TextStyle(color: Colors.white, fontSize: 18)),
+                    child: const Text("Finished",
+                        style: TextStyle(color: Colors.white, fontSize: 18)),
                   ),
                 ),
               ),
@@ -685,8 +732,16 @@ class _SuccessPageState extends State<SuccessPage> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: Text(label, style: const TextStyle(color: Colors.grey, fontSize: 13))), // Changed from 14 to 13
-          Expanded(child: Text(value, textAlign: TextAlign.right, style: const TextStyle(fontSize: 13))), // Changed from 14 to 13
+          Expanded(
+              child: Text(label,
+                  style: const TextStyle(
+                      color: Colors.grey,
+                      fontSize: 13))), // Changed from 14 to 13
+          Expanded(
+              child: Text(value,
+                  textAlign: TextAlign.right,
+                  style:
+                      const TextStyle(fontSize: 13))), // Changed from 14 to 13
         ],
       ),
     );
