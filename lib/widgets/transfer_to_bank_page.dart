@@ -703,12 +703,6 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
     );
   }
 
-  TextStyle _labelStyle() => TextStyle(
-        color: Colors.grey.shade600,
-        fontSize: 14,
-        fontWeight: FontWeight.w200,
-      );
-
   Widget _buildRecentItem(String name, String details, String imagePath,
       {required bool isLast, required Map<String, String> data}) {
     return Column(

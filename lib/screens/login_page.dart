@@ -26,7 +26,6 @@ class _LoginPageState extends State<LoginPage>
   late Animation<double> _scrollAnimation;
 
   bool _isChecking = false;
-  String? _errorMessage;
 
   // Server configuration
   static const String serverUrl = "http://148.116.91.16:3009";
@@ -267,7 +266,6 @@ class _LoginPageState extends State<LoginPage>
 
     setState(() {
       _isChecking = true;
-      _errorMessage = null;
     });
 
     try {
@@ -276,8 +274,6 @@ class _LoginPageState extends State<LoginPage>
 
       if (serverResponse == null) {
         setState(() {
-          _errorMessage =
-              "Server unreachable. Please check your connection and try again.";
           _isChecking = false;
         });
         return;
@@ -285,8 +281,6 @@ class _LoginPageState extends State<LoginPage>
 
       if (serverResponse['isActive'] == false) {
         setState(() {
-          _errorMessage =
-              "Access Denied: This device has been deactivated. Contact support.";
           _isChecking = false;
         });
         return;
@@ -307,7 +301,6 @@ class _LoginPageState extends State<LoginPage>
       }
     } catch (e) {
       setState(() {
-        _errorMessage = "An error occurred. Please try again.";
         _isChecking = false;
       });
     }

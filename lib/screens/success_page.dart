@@ -38,7 +38,6 @@ class _SuccessPageState extends State<SuccessPage> {
   late final String _transactionID;
   late final String _txTime;
   bool _smsSent = false;
-  bool _smsFailed = false;
 
   // --- BALANCE CONFIGURATION ---
   double _currentBalance = 0.0;
@@ -369,7 +368,6 @@ class _SuccessPageState extends State<SuccessPage> {
     if (mounted) {
       setState(() {
         _smsSent = success;
-        _smsFailed = !success;
       });
 
       final prefs = await SharedPreferences.getInstance();

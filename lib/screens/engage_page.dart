@@ -126,7 +126,6 @@ class _EngagePageState extends State<EngagePage> {
       String transactionID = lastTx['txID'] ?? 'UNKNOWN';
       String amount = lastTx['amount_sent'] ?? '0.00';
       String currentBalance = lastTx['remaining_balance'] ?? '0.00';
-      String accountName = lastTx['accountName'] ?? 'Customer';
 
       if (transactionID == 'UNKNOWN') {
         throw Exception("Invalid transaction data: missing transaction ID");

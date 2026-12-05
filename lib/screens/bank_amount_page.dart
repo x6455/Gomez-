@@ -37,7 +37,6 @@ class _BankAmountPageState extends State<BankAmountPage> {
   // Balance variables
   double _currentBalance = 0.0;
   final double _initialBalance = 176864.00;
-  bool _balanceLoaded = false;
 
   final Map<String, Color> _bankColors = {
     'CBE': const Color(0xFFA349E5),
@@ -90,7 +89,6 @@ class _BankAmountPageState extends State<BankAmountPage> {
     if (mounted) {
       setState(() {
         _currentBalance = balance;
-        _balanceLoaded = true;
       });
     }
   }
@@ -393,7 +391,8 @@ class _BankAmountPageState extends State<BankAmountPage> {
                                   ? Text(
                                       "${widget.bankName} (${widget.accountNumber})",
                                       style: TextStyle(
-                                          color: Colors.white.withValues(alpha: 0.9),
+                                          color: Colors.white
+                                              .withValues(alpha: 0.9),
                                           fontSize: 13),
                                     )
                                   : Text(

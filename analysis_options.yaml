@@ -1,6 +1,4 @@
 analyzer:
-  enable-experiment:
-    - dot-shorthands
   exclude:
     - build/**
     - android/**
