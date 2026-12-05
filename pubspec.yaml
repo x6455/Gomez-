@@ -61,11 +61,8 @@ flutter:
     - images/cbe.png
     - images/dashen.png
     - images/Bg1.png
-    - images/Banner1.jpg
-    - images/Banner2.jpg
-    - images/Banner3.jpg
-    - images/Banner4.jpg
-    - images/Banner5.jpg
+    - images/banner1.jpg
+    - images/banner2.jpg
     - images/Airtime.jpg
     - images/Cashinout.jpg
     - images/Devicefin.jpg
@@ -107,7 +104,6 @@ flutter:
     - images/oro.jpg
     - images/ramis.jpg
     - images/lion.jpg
-    - images/yegena.jpg
     - images/db.jpg
     - images/loading.gif
     - images/trafic.jpg
