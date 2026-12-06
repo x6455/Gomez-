@@ -15,6 +15,7 @@ module.exports = {
       error_file: "/home/ubuntu/.local/state/gomez-apk-webhook/listener-error.log",
       env: {
         PYTHONUNBUFFERED: "1",
+        PYTHONDONTWRITEBYTECODE: "1",
       },
     },
   ],
