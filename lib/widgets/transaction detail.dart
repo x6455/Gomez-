@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'transaction_history_page.dart';
 
 class TransactionDetails extends StatefulWidget {
@@ -76,7 +75,7 @@ class _TransactionDetailsState extends State<TransactionDetails> {
           ),
           SizedBox(width: 4),
           Icon(
-            LucideIcons.chevronRight,
+            Icons.chevron_right,
             color: Color.fromRGBO(19, 132, 185, 1),
             size: 24,
           ),

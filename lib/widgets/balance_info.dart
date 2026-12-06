@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
@@ -107,7 +106,7 @@ class _BalanceInfoState extends State<BalanceInfo> {
               InkWell(
                 onTap: toggleBalanceVisibility,
                 child: Icon(
-                  showBalance ? LucideIcons.eye : LucideIcons.eyeOff,
+                  showBalance ? Icons.visibility : Icons.visibility_off,
                   size: 13,
                   color: const Color.fromRGBO(247, 255, 234, 1),
                 ),

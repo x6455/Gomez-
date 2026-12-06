@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 
@@ -257,7 +256,7 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
                   decoration: InputDecoration(
                     hintText: "Search",
                     prefixIcon:
-                        const Icon(LucideIcons.search, color: Colors.grey),
+                        const Icon(Icons.search, color: Colors.grey),
                     filled: true,
                     fillColor: Colors.white,
                     contentPadding: EdgeInsets.zero,
@@ -439,7 +438,7 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
               height: imageHeight,
               fit: BoxFit.contain,
               errorBuilder: (c, e, s) =>
-                  const Icon(LucideIcons.landmark, size: 30),
+                  const Icon(Icons.account_balance, size: 30),
             ),
             const SizedBox(height: 5),
             Padding(
@@ -469,7 +468,7 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(LucideIcons.arrowLeft, color: Colors.black),
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -507,7 +506,7 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
                       width: double.infinity,
                       errorBuilder: (context, error, stackTrace) => Container(
                         color: Colors.grey[300],
-                        child: const Icon(LucideIcons.imageOff),
+                        child: const Icon(Icons.hide_image),
                       ),
                     ),
                   ),
@@ -589,7 +588,7 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
                               fontSize: 15,
                             ),
                           ),
-                          Icon(LucideIcons.chevronDown,
+                          Icon(Icons.expand_more,
                               color: Colors.grey.shade600, size: 22),
                         ],
                       ),
@@ -668,7 +667,7 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
                       style: TextStyle(
                           fontSize: 16, fontWeight: FontWeight.normal),
                     ),
-                    Icon(LucideIcons.trash2,
+                    Icon(Icons.delete_outline,
                         color: Colors.grey.shade500, size: 20),
                   ],
                 ),
@@ -721,7 +720,7 @@ class _TransferToBankPageState extends State<TransferToBankPage> {
                 style: const TextStyle(
                     fontSize: 16, fontWeight: FontWeight.normal),
                 overflow: TextOverflow.ellipsis),
-            trailing: Icon(LucideIcons.chevronRight,
+            trailing: Icon(Icons.chevron_right,
                 color: Colors.grey.shade400, size: 20),
           ),
         ),

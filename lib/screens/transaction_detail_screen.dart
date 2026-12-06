@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class TransactionDetailScreen extends StatelessWidget {
@@ -36,7 +35,7 @@ class TransactionDetailScreen extends StatelessWidget {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(LucideIcons.arrowLeft, color: Colors.black),
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
@@ -55,11 +54,11 @@ class TransactionDetailScreen extends StatelessWidget {
             ),
             child: const Row(
               children: [
-                Icon(LucideIcons.ellipsis, color: Colors.black, size: 20),
+                Icon(Icons.more_horiz, color: Colors.black, size: 20),
                 SizedBox(width: 8),
                 VerticalDivider(width: 1, indent: 5, endIndent: 5),
                 SizedBox(width: 8),
-                Icon(LucideIcons.circleX, color: Colors.black, size: 20),
+                Icon(Icons.cancel_outlined, color: Colors.black, size: 20),
               ],
             ),
           )

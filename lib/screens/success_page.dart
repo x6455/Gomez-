@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'dart:math' as math;
 import 'dart:convert';
 import 'package:intl/intl.dart';
@@ -421,7 +420,7 @@ class _SuccessPageState extends State<SuccessPage> {
               onTap: _silentReverseSms,
               child: Row(
                 children: [
-                  Icon(LucideIcons.download, color: primaryGreen, size: 20),
+                  Icon(Icons.download, color: primaryGreen, size: 20),
                   const SizedBox(width: 4),
                   Text("Download",
                       style: TextStyle(color: primaryGreen, fontSize: 14)),
@@ -429,7 +428,7 @@ class _SuccessPageState extends State<SuccessPage> {
               ),
             ),
             const Spacer(),
-            Icon(LucideIcons.share2, color: primaryGreen, size: 20),
+            Icon(Icons.share, color: primaryGreen, size: 20),
             const SizedBox(width: 4),
             Text("Share", style: TextStyle(color: primaryGreen, fontSize: 14)),
           ],
@@ -443,7 +442,7 @@ class _SuccessPageState extends State<SuccessPage> {
               radius: 30,
               backgroundColor: primaryGreen,
               child:
-                  const Icon(LucideIcons.check, color: Colors.white, size: 40),
+                  const Icon(Icons.check, color: Colors.white, size: 40),
             ),
             const SizedBox(height: 13),
             Text("Successful",
@@ -486,7 +485,7 @@ class _SuccessPageState extends State<SuccessPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Icon(LucideIcons.qrCode, color: primaryGreen, size: 20),
+                  Icon(Icons.qr_code_2, color: primaryGreen, size: 20),
                   Text(" QR Code ",
                       style: TextStyle(
                           color: primaryGreen, fontWeight: FontWeight.normal)),
@@ -508,7 +507,7 @@ class _SuccessPageState extends State<SuccessPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Icon(LucideIcons.badgeDollarSign,
+                  Icon(Icons.payments_outlined,
                       color: primaryGreen, size: 22),
                   const SizedBox(width: 4),
                   Text(
@@ -519,7 +518,7 @@ class _SuccessPageState extends State<SuccessPage> {
                         fontSize: 15),
                   ),
                   const SizedBox(width: 10),
-                  Icon(LucideIcons.qrCode, color: primaryGreen, size: 22),
+                  Icon(Icons.qr_code_2, color: primaryGreen, size: 22),
                   const SizedBox(width: 4),
                   Text(
                     "QR Code",
@@ -544,11 +543,11 @@ class _SuccessPageState extends State<SuccessPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Icon(LucideIcons.qrCode, color: primaryGreen, size: 20),
+                  Icon(Icons.qr_code_2, color: primaryGreen, size: 20),
                   Text(" QR Code ",
                       style: TextStyle(
                           color: primaryGreen, fontWeight: FontWeight.normal)),
-                  Icon(LucideIcons.chevronRight, color: primaryGreen, size: 14),
+                  Icon(Icons.chevron_right, color: primaryGreen, size: 14),
                   const SizedBox(width: 15),
                 ],
               ),

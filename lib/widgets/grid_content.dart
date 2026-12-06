@@ -1,7 +1,6 @@
 import 'dart:convert';
 // Required for ImageFilter
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'individual_transfer_page.dart';
 import 'transfer_to_bank_page.dart';
@@ -55,7 +54,7 @@ class GridContent extends StatelessWidget {
                     children: [
                       // To Individual Option - MODIFIED FOR NAVIGATION
                       _buildMenuAction(
-                        icon: LucideIcons.user,
+                        icon: Icons.person,
                         label: 'To Individual',
                         onTap: () {
                           Navigator.pop(context); // Closes the popup
@@ -71,7 +70,7 @@ class GridContent extends StatelessWidget {
                       Divider(height: 1, thickness: 1, color: Colors.grey[300]),
                       // To Group Option
                       _buildMenuAction(
-                        icon: LucideIcons.users,
+                        icon: Icons.people,
                         label: 'To Group',
                         onTap: () => Navigator.pop(context),
                       ),

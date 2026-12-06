@@ -16,7 +16,6 @@ dependencies:
   text_scroll: ^0.2.0
   marquee: ^2.3.0
   google_fonts: ^9.0.0
-  lucide_icons_flutter: ^4.0.5
   flutter_local_notifications: ^17.0.0
 
   # Carousels & navigation

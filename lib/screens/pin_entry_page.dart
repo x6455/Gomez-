@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:telebirrbybr7/screens/main_screen.dart';
 
 class PinEntryPage extends StatefulWidget {
@@ -107,7 +106,7 @@ class _PinEntryPageState extends State<PinEntryPage> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(
-            LucideIcons.x,
+            Icons.close,
             color: Color(0xFF757575),
             size: 22,
           ),
@@ -193,7 +192,7 @@ class _PinEntryPageState extends State<PinEntryPage> {
                         highlightColor: Colors.transparent,
                         child: const SizedBox(
                           height: 80,
-                          child: Icon(LucideIcons.arrowLeft,
+                          child: Icon(Icons.arrow_back,
                               size: 30, color: Colors.black),
                         ),
                       ),

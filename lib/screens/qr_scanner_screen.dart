@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:telebirrbybr7/screens/bank_amount_page.dart';
@@ -123,7 +122,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
                   alignment: Alignment.topLeft,
                   child: IconButton(
                     padding: const EdgeInsets.all(20),
-                    icon: const Icon(LucideIcons.arrowLeft,
+                    icon: const Icon(Icons.arrow_back,
                         color: Colors.white, size: 30),
                     onPressed: () => Navigator.pop(context),
                   ),
@@ -165,10 +164,10 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      _buildBottomAction(LucideIcons.flashlight, "Light", () {
+                      _buildBottomAction(Icons.flashlight_on, "Light", () {
                         controller.toggleTorch();
                       }),
-                      _buildBottomAction(LucideIcons.image, "Gallery", () {
+                      _buildBottomAction(Icons.image, "Gallery", () {
                         // Gallery logic can go here
                       }),
                     ],

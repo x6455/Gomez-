@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'screens/login_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  LucideIcons.forceCompileTimeTreeShaking();
   runApp(const MyApp());
 }
 

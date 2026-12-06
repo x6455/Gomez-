@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'transaction_records_page.dart';
 
 class TransactionHistoryPage extends StatelessWidget {
@@ -23,11 +22,11 @@ class TransactionHistoryPage extends StatelessWidget {
         ),
         actions: [
           IconButton(
-            icon: const Icon(LucideIcons.ellipsis, color: Colors.black),
+            icon: const Icon(Icons.more_horiz, color: Colors.black),
             onPressed: () {},
           ),
           IconButton(
-            icon: const Icon(LucideIcons.circleX, color: Colors.black),
+            icon: const Icon(Icons.cancel_outlined, color: Colors.black),
             onPressed: () => Navigator.pop(context),
           ),
           const SizedBox(width: 8),
@@ -120,7 +119,7 @@ class _MenuCard extends StatelessWidget {
               ),
               const Spacer(),
               Icon(
-                LucideIcons.chevronRight,
+                Icons.chevron_right,
                 size: 16,
                 color: Colors.grey.shade400,
               ),

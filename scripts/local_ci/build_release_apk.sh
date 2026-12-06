@@ -94,7 +94,7 @@ cd "$worktree"
 set_stage "Resolving Flutter dependencies"
 /home/ubuntu/flutter/bin/flutter pub get
 set_stage "Building release APK"
-/home/ubuntu/flutter/bin/flutter build apk --release
+/home/ubuntu/flutter/bin/flutter build apk --release --target-platform=android-arm64
 
 apk="$worktree/build/app/outputs/flutter-apk/app-release.apk"
 if [[ ! -s "$apk" ]]; then

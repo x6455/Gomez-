@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart'; // 🔥 Added url_launcher import
 
@@ -60,7 +59,7 @@ class TxDetail2 extends StatelessWidget {
         elevation: 0,
         leading: IconButton(
           icon:
-              const Icon(LucideIcons.arrowLeft, color: Colors.black, size: 20),
+              const Icon(Icons.arrow_back, color: Colors.black, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         titleSpacing: 0,
@@ -81,11 +80,11 @@ class TxDetail2 extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(LucideIcons.ellipsis, color: Colors.black, size: 22),
+                const Icon(Icons.more_horiz, color: Colors.black, size: 22),
                 const SizedBox(width: 10),
                 Container(width: 1, height: 14, color: Colors.grey.shade300),
                 const SizedBox(width: 10),
-                const Icon(LucideIcons.circleDot,
+                const Icon(Icons.radio_button_checked,
                     color: Colors.black, size: 18),
               ],
             ),
@@ -114,7 +113,7 @@ class TxDetail2 extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
-                      LucideIcons.store,
+                      Icons.storefront,
                       color: Colors.white,
                       size: 30,
                     ),
@@ -195,7 +194,7 @@ class TxDetail2 extends StatelessWidget {
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
-                        LucideIcons.receiptText,
+                        Icons.receipt_long,
                         color: Colors.white,
                         size: 18,
                       ),
@@ -209,7 +208,7 @@ class TxDetail2 extends StatelessWidget {
                           fontWeight: FontWeight.w500),
                     ),
                     const Spacer(),
-                    Icon(LucideIcons.chevronRight,
+                    Icon(Icons.chevron_right,
                         color: Colors.grey.shade400, size: 14),
                   ],
                 ),

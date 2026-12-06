@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:telebirrbybr7/screens/transaction_messages_screen.dart';
 
 class NotificationScreen extends StatelessWidget {
@@ -23,14 +22,14 @@ class NotificationScreen extends StatelessWidget {
         backgroundColor: Colors.white,
         elevation: 0.5,
         leading: IconButton(
-          icon: const Icon(LucideIcons.arrowLeft, color: Colors.black),
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
       body: ListView(
         children: [
           _NotificationTile(
-            icon: LucideIcons.settings,
+            icon: Icons.settings,
             color: const Color(0xFF2196F3),
             title: 'System Information',
             arrowColor: brandGreen,
@@ -38,7 +37,7 @@ class NotificationScreen extends StatelessWidget {
           ),
           Divider(height: 1, indent: 70, color: Colors.grey.withValues(alpha: 0.2)),
           _NotificationTile(
-            icon: LucideIcons.mail,
+            icon: Icons.mail_outline,
             color: const Color(0xFF4CAF50),
             title: 'Transaction Message',
             arrowColor: brandGreen,
@@ -53,7 +52,7 @@ class NotificationScreen extends StatelessWidget {
           ),
           Divider(height: 1, indent: 70, color: Colors.grey.withValues(alpha: 0.2)),
           _NotificationTile(
-            icon: LucideIcons.badgePercent,
+            icon: Icons.percent,
             color: const Color(0xFFFFA726),
             title: 'Promotion News',
             arrowColor: brandGreen,
@@ -61,7 +60,7 @@ class NotificationScreen extends StatelessWidget {
           ),
           Divider(height: 1, indent: 70, color: Colors.grey.withValues(alpha: 0.2)),
           _NotificationTile(
-            icon: LucideIcons.shoppingCart,
+            icon: Icons.shopping_cart,
             color: const Color(0xFF8DC73F),
             title: 'E-commerce Message',
             arrowColor: brandGreen,
@@ -69,7 +68,7 @@ class NotificationScreen extends StatelessWidget {
           ),
           Divider(height: 1, indent: 70, color: Colors.grey.withValues(alpha: 0.2)),
           _NotificationTile(
-            icon: LucideIcons.car,
+            icon: Icons.directions_car,
             color: const Color(0xFF3FC6A5),
             title: 'Driver Message',
             arrowColor: brandGreen,
@@ -119,7 +118,7 @@ class _NotificationTile extends StatelessWidget {
         ),
       ),
       trailing: Icon(
-        LucideIcons.chevronRight,
+        Icons.chevron_right,
         color: arrowColor,
         size: 14,
       ),

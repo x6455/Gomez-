@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class UserIntroduction extends StatelessWidget {
   const UserIntroduction({
@@ -11,7 +10,7 @@ class UserIntroduction extends StatelessWidget {
     return const Row(
       children: [
         Icon(
-          LucideIcons.user,
+          Icons.person,
           color: Colors.white,
           size: 37,
         ),

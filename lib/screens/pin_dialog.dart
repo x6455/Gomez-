@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'dart:math' as math;
 import 'package:intl/intl.dart'; // ✅ For number formatting
 import 'processing_page.dart';
@@ -109,7 +108,7 @@ class PinDialog {
                       Align(
                         alignment: Alignment.topLeft,
                         child: IconButton(
-                          icon: const Icon(LucideIcons.x),
+                          icon: const Icon(Icons.close),
                           onPressed: () => Navigator.pop(context),
                         ),
                       ),
@@ -213,7 +212,7 @@ class PinDialog {
                           ),
                           onPressed: isDisabled ? null : () => onKeyTap(label),
                           child: label == "x"
-                              ? const Icon(LucideIcons.delete,
+                              ? const Icon(Icons.delete,
                                   color: Colors.black)
                               : Text(label,
                                   style: const TextStyle(

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'dart:async';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -131,7 +130,7 @@ class _BankAmountPageState extends State<BankAmountPage> {
               Align(
                 alignment: Alignment.topLeft,
                 child: IconButton(
-                  icon: const Icon(LucideIcons.x, size: 28),
+                  icon: const Icon(Icons.close, size: 28),
                   onPressed: () => Navigator.pop(context),
                 ),
               ),
@@ -185,7 +184,7 @@ class _BankAmountPageState extends State<BankAmountPage> {
                       ),
                       child: Row(
                         children: [
-                          Icon(LucideIcons.walletCards,
+                          Icon(Icons.account_balance_wallet,
                               color: _primaryGreen, size: 28),
                           const SizedBox(width: 15),
                           const Expanded(
@@ -217,7 +216,7 @@ class _BankAmountPageState extends State<BankAmountPage> {
                               ],
                             ),
                           ),
-                          Icon(LucideIcons.circleCheck,
+                          Icon(Icons.check_circle_outline,
                               color: _primaryGreen, size: 24),
                         ],
                       ),
@@ -305,7 +304,7 @@ class _BankAmountPageState extends State<BankAmountPage> {
               const TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
         ),
         leading: IconButton(
-          icon: const Icon(LucideIcons.arrowLeft, color: Colors.black),
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -340,7 +339,7 @@ class _BankAmountPageState extends State<BankAmountPage> {
                                     borderRadius: BorderRadius.circular(
                                         8), // Rounded corners
                                   ),
-                                  child: Icon(LucideIcons.user,
+                                  child: Icon(Icons.person,
                                       color: Colors.white,
                                       size: 20), // White icon
                                 )
@@ -356,7 +355,7 @@ class _BankAmountPageState extends State<BankAmountPage> {
                                         child: Image.asset(
                                           bankLogo,
                                           errorBuilder: (c, e, s) => Icon(
-                                              LucideIcons.landmark,
+                                              Icons.account_balance,
                                               color: bankColor),
                                         ),
                                       ),
@@ -368,7 +367,7 @@ class _BankAmountPageState extends State<BankAmountPage> {
                                         color: Colors.grey[200],
                                         borderRadius: BorderRadius.circular(8),
                                       ),
-                                      child: const Icon(LucideIcons.user,
+                                      child: const Icon(Icons.person,
                                           color: Colors.grey, size: 20),
                                     ),
                           title: Text(
@@ -568,7 +567,7 @@ class _BankAmountPageState extends State<BankAmountPage> {
             onTap: () => _onKeyTap(label),
             child: Center(
               child: label == "back"
-                  ? const Icon(LucideIcons.delete, color: Colors.black54)
+                  ? const Icon(Icons.delete, color: Colors.black54)
                   : Text(label,
                       style: const TextStyle(
                           fontSize: 22, fontWeight: FontWeight.bold)),

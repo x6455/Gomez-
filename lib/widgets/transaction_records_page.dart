@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:intl/intl.dart';
@@ -52,7 +51,7 @@ class _TransactionRecordsPageState extends State<TransactionRecordsPage> {
         elevation: 0,
         leading: IconButton(
           icon:
-              const Icon(LucideIcons.arrowLeft, color: Colors.black, size: 20),
+              const Icon(Icons.arrow_back, color: Colors.black, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         titleSpacing: 0,
@@ -74,11 +73,11 @@ class _TransactionRecordsPageState extends State<TransactionRecordsPage> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(LucideIcons.ellipsis, color: Colors.black, size: 22),
+                const Icon(Icons.more_horiz, color: Colors.black, size: 22),
                 const SizedBox(width: 10),
                 Container(width: 1, height: 14, color: Colors.grey.shade300),
                 const SizedBox(width: 10),
-                const Icon(LucideIcons.circleDot,
+                const Icon(Icons.radio_button_checked,
                     color: Colors.black, size: 18),
               ],
             ),
@@ -96,10 +95,10 @@ class _TransactionRecordsPageState extends State<TransactionRecordsPage> {
                 const SizedBox(width: 10),
                 _buildCapsuleTab("Reward", false, telebirrGreen),
                 const Spacer(),
-                Icon(LucideIcons.download,
+                Icon(Icons.download,
                     color: Colors.grey.shade600, size: 24),
                 const SizedBox(width: 14),
-                Icon(LucideIcons.slidersHorizontal,
+                Icon(Icons.tune,
                     color: Colors.grey.shade600, size: 22),
               ],
             ),
@@ -253,7 +252,7 @@ class _TransactionRecordsPageState extends State<TransactionRecordsPage> {
               shape: BoxShape.circle,
             ),
             child: const Icon(
-              LucideIcons.store,
+              Icons.storefront,
               color: Colors.white,
               size: 22,
             ),

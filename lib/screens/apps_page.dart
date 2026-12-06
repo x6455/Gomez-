@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:telebirrbybr7/screens/bank_amount_page.dart';
 import 'package:telebirrbybr7/services/scan_account_storage.dart';
@@ -288,7 +287,7 @@ class _AppsPageState extends State<AppsPage> {
             if (imagePath.isNotEmpty)
               Image.asset(imagePath, width: 45, height: 45, fit: BoxFit.contain)
             else
-              const Icon(LucideIcons.landmark, size: 45, color: Colors.grey),
+              const Icon(Icons.account_balance, size: 45, color: Colors.grey),
             const SizedBox(height: 5),
             Text(name,
                 textAlign: TextAlign.center,
@@ -323,7 +322,7 @@ class _AppsPageState extends State<AppsPage> {
               ),
               child: Row(
                 children: [
-                  const Icon(LucideIcons.arrowLeftRight,
+                  const Icon(Icons.swap_horiz,
                       color: telebirrGreen, size: 24),
                   const SizedBox(width: 12),
                   const Expanded(
@@ -463,7 +462,7 @@ class _AppsPageState extends State<AppsPage> {
                                 : Colors.black,
                             fontSize: 16),
                       ),
-                      const Icon(LucideIcons.chevronDown, color: Colors.grey),
+                      const Icon(Icons.expand_more, color: Colors.grey),
                     ],
                   ),
                 ),
@@ -542,7 +541,7 @@ class _AppsPageState extends State<AppsPage> {
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8)),
                   ),
-                  icon: const Icon(LucideIcons.zap, color: telebirrGreen),
+                  icon: const Icon(Icons.bolt, color: telebirrGreen),
                   label: const Text(
                     "INSTANT MERCHANT PAYMENT",
                     style: TextStyle(

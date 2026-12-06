@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:telebirrbybr7/screens/transaction_detail_screen.dart';
 
@@ -113,7 +112,7 @@ class _TransactionMessagesScreenState extends State<TransactionMessagesScreen> {
         backgroundColor: Colors.white,
         elevation: 0.5,
         leading: IconButton(
-          icon: const Icon(LucideIcons.arrowLeft, color: Colors.black),
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
@@ -123,7 +122,7 @@ class _TransactionMessagesScreenState extends State<TransactionMessagesScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(LucideIcons.calendarDays,
+            icon: const Icon(Icons.calendar_month,
                 color: Colors.black, size: 22),
             onPressed: () {},
           ),
@@ -170,7 +169,7 @@ class _TransactionMessagesScreenState extends State<TransactionMessagesScreen> {
                     const CircleAvatar(
                       radius: 24,
                       backgroundColor: Color(0xFF0056B3),
-                      child: Icon(LucideIcons.check,
+                      child: Icon(Icons.check,
                           color: Colors.white, size: 28),
                     ),
                     const SizedBox(width: 12),

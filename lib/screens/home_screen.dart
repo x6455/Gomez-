@@ -1,6 +1,5 @@
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:marquee/marquee.dart';
 import 'package:telebirrbybr7/constants.dart';
@@ -284,7 +283,7 @@ class DropDownLang extends StatelessWidget {
         ),
       ),
       icon: const Icon(
-        LucideIcons.chevronDown,
+        Icons.expand_more,
         color: Colors.white,
         size: 20,
       ),

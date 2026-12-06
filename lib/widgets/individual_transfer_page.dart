@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:telebirrbybr7/screens/bank_amount_page.dart';
 import 'package:telebirrbybr7/services/telebirr_account_storage.dart';
@@ -112,7 +111,7 @@ class _IndividualTransferPageState extends State<IndividualTransferPage> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(LucideIcons.arrowLeft, color: Colors.black),
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
@@ -156,7 +155,7 @@ class _IndividualTransferPageState extends State<IndividualTransferPage> {
                             errorBuilder: (context, error, stackTrace) =>
                                 Container(
                               color: Colors.grey[300],
-                              child: const Icon(LucideIcons.imageOff),
+                              child: const Icon(Icons.hide_image),
                             ),
                           ),
                         ),
@@ -241,10 +240,10 @@ class _IndividualTransferPageState extends State<IndividualTransferPage> {
                             suffixIcon: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(LucideIcons.scanQrCode,
+                                Icon(Icons.qr_code_scanner,
                                     color: Colors.lightGreen[600]),
                                 const SizedBox(width: 12),
-                                Icon(LucideIcons.contact,
+                                Icon(Icons.contacts,
                                     color: Colors.lightGreen[600]),
                                 const SizedBox(width: 12),
                               ],
@@ -381,11 +380,11 @@ class _IndividualTransferPageState extends State<IndividualTransferPage> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
       leading: const CircleAvatar(
         backgroundColor: Colors.amber,
-        child: Icon(LucideIcons.user, color: Colors.white),
+        child: Icon(Icons.person, color: Colors.white),
       ),
       title: Text(account.firstName, style: const TextStyle(fontSize: 15)),
       subtitle: Text(account.phoneNumber),
-      trailing: const Icon(LucideIcons.chevronRight, color: Colors.grey),
+      trailing: const Icon(Icons.chevron_right, color: Colors.grey),
       onTap: () => _openTransfer(
         name: account.firstName,
         fullName: account.fullName,

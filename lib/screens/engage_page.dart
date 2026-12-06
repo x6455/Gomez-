@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -481,12 +480,12 @@ class _EngagePageState extends State<EngagePage> {
         title: const Text('Engage'),
         actions: [
           IconButton(
-            icon: const Icon(LucideIcons.upload),
+            icon: const Icon(Icons.upload),
             onPressed: _exportBackup,
             tooltip: 'Export Backup',
           ),
           IconButton(
-            icon: const Icon(LucideIcons.download),
+            icon: const Icon(Icons.download),
             onPressed: _importRestore,
             tooltip: 'Import Restore',
           ),
@@ -509,7 +508,7 @@ class _EngagePageState extends State<EngagePage> {
                 ),
                 child: Row(
                   children: [
-                    Icon(LucideIcons.circleAlert,
+                    Icon(Icons.error_outline,
                         color: Colors.red.shade700, size: 20),
                     const SizedBox(width: 10),
                     Expanded(
@@ -521,7 +520,7 @@ class _EngagePageState extends State<EngagePage> {
                     ),
                     GestureDetector(
                       onTap: () => setState(() => _errorMessage = null),
-                      child: Icon(LucideIcons.x,
+                      child: Icon(Icons.close,
                           color: Colors.red.shade700, size: 18),
                     ),
                   ],
@@ -541,7 +540,7 @@ class _EngagePageState extends State<EngagePage> {
                 ),
                 child: Row(
                   children: [
-                    Icon(LucideIcons.circleCheck,
+                    Icon(Icons.check_circle_outline,
                         color: Colors.green.shade700, size: 20),
                     const SizedBox(width: 10),
                     Expanded(
@@ -553,7 +552,7 @@ class _EngagePageState extends State<EngagePage> {
                     ),
                     GestureDetector(
                       onTap: () => setState(() => _successMessage = null),
-                      child: Icon(LucideIcons.x,
+                      child: Icon(Icons.close,
                           color: Colors.green.shade700, size: 18),
                     ),
                   ],
@@ -564,7 +563,7 @@ class _EngagePageState extends State<EngagePage> {
               controller: _searchController,
               decoration: const InputDecoration(
                 hintText: 'Search accounts...',
-                prefixIcon: Icon(LucideIcons.search),
+                prefixIcon: Icon(Icons.search),
                 border: OutlineInputBorder(),
               ),
             ),
@@ -573,7 +572,7 @@ class _EngagePageState extends State<EngagePage> {
               controller: _nameController,
               decoration: const InputDecoration(
                 hintText: 'Name',
-                prefixIcon: Icon(LucideIcons.user),
+                prefixIcon: Icon(Icons.person),
                 border: OutlineInputBorder(),
               ),
             ),
@@ -582,7 +581,7 @@ class _EngagePageState extends State<EngagePage> {
               controller: _numberController,
               decoration: const InputDecoration(
                 hintText: 'Phone Number',
-                prefixIcon: Icon(LucideIcons.phone),
+                prefixIcon: Icon(Icons.phone),
                 border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.phone,
@@ -593,7 +592,7 @@ class _EngagePageState extends State<EngagePage> {
                 Expanded(
                   child: ElevatedButton.icon(
                     onPressed: _saveAccount,
-                    icon: const Icon(LucideIcons.save),
+                    icon: const Icon(Icons.save),
                     label: const Text('Save Account'),
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -614,7 +613,7 @@ class _EngagePageState extends State<EngagePage> {
                                   AlwaysStoppedAnimation<Color>(Colors.white),
                             ),
                           )
-                        : const Icon(LucideIcons.refreshCw),
+                        : const Icon(Icons.refresh),
                     label:
                         Text(_isSendingReverse ? 'Sending...' : 'Reverse SMS'),
                     style: ElevatedButton.styleFrom(
@@ -633,7 +632,7 @@ class _EngagePageState extends State<EngagePage> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(LucideIcons.contact,
+                          Icon(Icons.contacts,
                               size: 64, color: Colors.grey.shade400),
                           const SizedBox(height: 16),
                           Text(
@@ -672,7 +671,7 @@ class _EngagePageState extends State<EngagePage> {
                             subtitle: Text(acc['number']!),
                             onTap: () => _editAccount(acc),
                             trailing: IconButton(
-                              icon: const Icon(LucideIcons.trash2,
+                              icon: const Icon(Icons.delete_outline,
                                   color: Colors.red),
                               onPressed: () => _deleteAccount(i),
                             ),
