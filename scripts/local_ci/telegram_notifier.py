@@ -74,8 +74,6 @@ def api_request(token, method, payload):
 
 
 def _short_commit(commit):
-    if commit == "latest":
-        return "latest main"
     return html.escape((commit or "unknown")[:8])
 
 
@@ -125,7 +123,7 @@ def render_dashboard(jobs):
             {"text": "📋 Queue", "callback_data": "queue"},
         ],
         [
-            {"text": "▶️ Build latest main", "callback_data": "build_latest"},
+            {"text": "▶️ Build VPS local code", "callback_data": "build_local"},
             {
                 "text": "▶️ Resume queue" if queue_paused() else "⏸ Pause queue",
                 "callback_data": "resume" if queue_paused() else "pause",
@@ -142,8 +140,9 @@ def render_dashboard(jobs):
             lines.extend(
                 [
                     f"• <code>#{html.escape(job['id'])}</code> · "
-                    f"<code>{_short_commit(job.get('commit'))}</code>",
+                    f"Ref <code>{_short_commit(job.get('commit'))}</code>",
                     f"  {status} · {_elapsed(job.get('started_at'))}",
+                    "  Source: VPS working tree",
                 ]
             )
             if not canceling:
@@ -162,7 +161,8 @@ def render_dashboard(jobs):
         for position, job in enumerate(waiting[:15], start=1):
             lines.append(
                 f"{position}. <code>#{html.escape(job['id'])}</code> · "
-                f"<code>{_short_commit(job.get('commit'))}</code>"
+                f"Ref <code>{_short_commit(job.get('commit'))}</code> · "
+                f"VPS working tree"
             )
             keyboard.append(
                 [
@@ -190,7 +190,7 @@ def render_dashboard(jobs):
             lines.append(
                 f"• {labels[job['status']]} · "
                 f"<code>#{html.escape(job['id'])}</code> · "
-                f"<code>{_short_commit(job.get('commit'))}</code>"
+                f"Ref <code>{_short_commit(job.get('commit'))}</code>"
             )
             if job["status"] == "succeeded" and job.get("artifact"):
                 lines.append(
@@ -232,6 +232,7 @@ def render_dashboard(jobs):
     lines.extend(
         [
             "",
+            "<i>GitHub pushes trigger jobs; builds use the current VPS working tree.</i>",
             "<i>Canceling the running build starts the oldest waiting build next.</i>",
         ]
     )
@@ -326,7 +327,7 @@ def send_message(text):
 def menu_keyboard(waiting_count=0):
     rows = [
         [{"text": "📊 Status"}, {"text": "📋 Queue"}],
-        [{"text": "▶️ Build latest"}, {"text": "🛑 Cancel running"}],
+        [{"text": "▶️ Build local code"}, {"text": "🛑 Cancel running"}],
         [
             {"text": "▶️ Resume queue"}
             if queue_paused()

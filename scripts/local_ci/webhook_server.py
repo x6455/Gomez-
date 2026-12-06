@@ -13,6 +13,7 @@ import signal
 import subprocess
 import threading
 import time
+import uuid
 from datetime import datetime, timezone
 
 from job_state import (
@@ -48,7 +49,6 @@ SECRET_FILE = Path("/home/ubuntu/.config/gomez-apk-webhook/secret.env")
 MAX_BODY_SIZE = 1024 * 1024
 BUILD_LOCK_FILE = STATE_DIRECTORY / "build.lock"
 DOWNLOADS_DIRECTORY = Path("/home/ubuntu/Downloads")
-LAST_SUCCESSFUL_COMMIT = STATE_DIRECTORY / "last-successful-commit"
 
 
 def load_secret(name):
@@ -112,9 +112,16 @@ def format_ci_status(jobs, queue_only=False):
         reverse=True,
     )
     paused = queue_paused()
-    def commit_label(job):
-        commit = job.get("commit", "")
-        return "latest main · resolving" if commit == "latest" else commit[:12]
+    def ref_label(job):
+        return job.get("commit", "")[:12]
+
+    def source_label(job):
+        source = job.get("source", "push")
+        return {
+            "push": "GitHub push",
+            "manual": "Manual request",
+            "retry": "Retry",
+        }.get(source, source)
 
     lines = [
         "<b>Gomez APK · CI status</b>",
@@ -128,11 +135,11 @@ def format_ci_status(jobs, queue_only=False):
             lines.extend(
                 [
                     f"• <code>#{html.escape(job['id'])}</code> · "
-                    f"<code>{html.escape(commit_label(job))}</code>",
+                    f"Ref <code>{html.escape(ref_label(job))}</code>",
                     f"  Stage: {html.escape(job.get('stage', ''))}",
                     f"  Elapsed: {_elapsed(job.get('started_at'))} · "
                     f"Started: {_short_time(job.get('started_at'))}",
-                    f"  Source: {html.escape(job.get('source', 'push'))}",
+                    f"  Source: {html.escape(source_label(job))} · VPS working tree",
                 ]
             )
 
@@ -141,9 +148,9 @@ def format_ci_status(jobs, queue_only=False):
         for index, job in enumerate(waiting[:15], start=1):
             lines.append(
                 f"{index}. <code>#{html.escape(job['id'])}</code> · "
-                f"<code>{html.escape(commit_label(job))}</code> · "
+                f"Ref <code>{html.escape(ref_label(job))}</code> · "
                 f"{_short_time(job.get('queued_at'))} · "
-                f"{html.escape(job.get('source', 'push'))}"
+                f"{html.escape(source_label(job))} · VPS working tree"
             )
         if len(waiting) > 15:
             lines.append(f"…and {len(waiting) - 15} more waiting build(s)")
@@ -162,7 +169,7 @@ def format_ci_status(jobs, queue_only=False):
             duration = _elapsed(job.get("started_at"), job.get("finished_at"))
             lines.append(
                 f"• {status} · <code>#{html.escape(job['id'])}</code> · "
-                f"<code>{html.escape(commit_label(job))}</code> · "
+                f"Ref <code>{html.escape(ref_label(job))}</code> · "
                 f"{duration}"
             )
             if job.get("status") == "failed":
@@ -172,19 +179,13 @@ def format_ci_status(jobs, queue_only=False):
                     f"  APK: <code>{html.escape(Path(job['artifact']).name)}</code>"
                 )
 
-    if not terminal and LAST_SUCCESSFUL_COMMIT.is_file():
-        try:
-            previous_commit = LAST_SUCCESSFUL_COMMIT.read_text().strip()
-            lines.extend(
-                [
-                    "",
-                    "<b>LAST SUCCESSFUL BUILD</b>",
-                    f"Commit: <code>{html.escape(previous_commit[:12])}</code>",
-                ]
-            )
-        except OSError:
-            lines.extend(["", "Last successful commit: unavailable"])
-    lines.extend(["", "<i>Select a menu action below to manage CI.</i>"])
+    lines.extend(
+        [
+            "",
+            "<i>GitHub pushes are triggers only; builds use the current VPS working tree.</i>",
+            "<i>Select a menu action below to manage CI.</i>",
+        ]
+    )
     return "\n".join(lines)
 
 
@@ -203,7 +204,7 @@ def register_bot_commands():
                     {"command": "start", "description": "Open the CI control menu"},
                     {"command": "status", "description": "Show current and recent builds"},
                     {"command": "queue", "description": "Show waiting builds"},
-                    {"command": "build", "description": "Build latest main"},
+                    {"command": "build", "description": "Build VPS local code"},
                     {"command": "cancel", "description": "Cancel the running build"},
                     {"command": "cancelall", "description": "Cancel all waiting builds"},
                     {"command": "pause", "description": "Pause queued builds"},
@@ -309,54 +310,27 @@ class BuildWorker:
         self.notify()
         return "Queue resumed. The oldest waiting build will start next."
 
-    def build_latest(self):
-        job, created = enqueue_job("latest", source="manual")
-        if not created:
-            return f"Latest main build already queued as #{job['id']}."
-        self.notify()
-        if queue_paused():
-            return f"Latest main build queued as #{job['id']}; queue is paused."
-        return f"Latest main build queued as #{job['id']}."
-
-    def _resolve_latest_commit(self, job):
+    def build_local(self):
         try:
-            subprocess.run(
-                [
-                    "git",
-                    "-C",
-                    str(REPOSITORY_PATH),
-                    "fetch",
-                    "--no-tags",
-                    "origin",
-                    "refs/heads/main",
-                ],
-                check=True,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.PIPE,
-                timeout=60,
-            )
             result = subprocess.run(
-                ["git", "-C", str(REPOSITORY_PATH), "rev-parse", "FETCH_HEAD"],
+                ["git", "-C", str(REPOSITORY_PATH), "rev-parse", "HEAD"],
                 check=True,
                 capture_output=True,
                 text=True,
                 timeout=5,
             )
         except (OSError, subprocess.SubprocessError) as error:
-            print(f"Could not resolve latest main for manual build: {error}", flush=True)
-            finish_job(
-                job["id"],
-                "failed",
-                stage="Could not fetch latest main; see listener log",
-            )
-            return None
+            print(f"Could not read local HEAD for manual build: {error}", flush=True)
+            return "Could not read the local VPS code. Check the listener log."
 
         commit = result.stdout.strip()
         if not re.fullmatch(r"[0-9a-f]{40}", commit):
-            finish_job(job["id"], "failed", stage="Invalid origin/main commit")
-            return None
-        update_job(job["id"], commit=commit, stage="Preparing latest main")
-        return commit
+            return "Could not read a valid local HEAD. Check the listener log."
+        job, _ = enqueue_job(commit, source="manual")
+        self.notify()
+        if queue_paused():
+            return f"VPS local-code build queued as #{job['id']}; queue is paused."
+        return f"VPS local-code build queued as #{job['id']}."
 
     def retry_latest_failed(self, callback_key):
         retryable = sorted(
@@ -444,19 +418,6 @@ class BuildWorker:
             self.refresh_dashboard()
 
     def _start_and_monitor(self, job, build_lock_fd):
-        if job.get("commit") == "latest":
-            update_job(job["id"], stage="Fetching latest main")
-            commit = self._resolve_latest_commit(job)
-            self.refresh_dashboard()
-            if not commit:
-                return
-            job = get_job(job["id"])
-            if not job:
-                return
-            if job.get("cancel_requested"):
-                finish_job(job["id"], "canceled", stage="Canceled before build start")
-                return
-
         log_path = Path(job["log_path"])
         log_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         environment = os.environ.copy()
@@ -655,7 +616,14 @@ class WebhookHandler(BaseHTTPRequestHandler):
             self._respond(400, "Invalid commit SHA")
             return
 
-        job, created = enqueue_job(commit)
+        delivery_id = self.headers.get("X-GitHub-Delivery", "").strip()
+        if not delivery_id:
+            delivery_id = uuid.uuid4().hex
+        job, created = enqueue_job(
+            commit,
+            source="push",
+            callback_key=f"github:{delivery_id}",
+        )
         if created:
             self.server.build_worker.notify()
             self._respond(202, f"Build queued as #{job['id']}")
@@ -724,6 +692,7 @@ class WebhookHandler(BaseHTTPRequestHandler):
         menu_action = {
             "📊 status": "/status",
             "📋 queue": "/queue",
+            "▶️ build local code": "/build",
             "▶️ build latest": "/build",
             "🛑 cancel running": "/cancel",
             "🧹 cancel all waiting": "/cancelall",
@@ -769,7 +738,7 @@ class WebhookHandler(BaseHTTPRequestHandler):
         if command == "/queue":
             return format_ci_status(jobs, queue_only=True)
         if command == "/build":
-            return worker.build_latest()
+            return worker.build_local()
         if command == "/cancel":
             return worker.cancel_running()
         if command == "/cancelall":
@@ -785,12 +754,13 @@ class WebhookHandler(BaseHTTPRequestHandler):
                 "<b>Gomez APK · CI controls</b>\n\n"
                 "📊 <b>Status</b> — running stage, elapsed time, queue, and recent results\n"
                 "📋 <b>Queue</b> — waiting builds in FIFO order\n"
-                "▶️ <b>Build latest</b> — queue the current origin/main commit\n"
+                "▶️ <b>Build local code</b> — build the current VPS working tree\n"
                 "🛑 <b>Cancel running</b> — stop the active build; next waiter starts\n"
                 "🧹 <b>Cancel all waiting</b> — remove all queued builds\n"
                 "⏸ <b>Pause queue</b> — let the running build finish, hold queued work\n"
                 "▶️ <b>Resume queue</b> — continue with the oldest waiting build\n"
-                "♻️ <b>Retry failed</b> — queue the latest failed/canceled commit again\n\n"
+                "♻️ <b>Retry failed</b> — rebuild VPS local code for the latest failed/canceled job\n\n"
+                "GitHub push SHAs are trigger metadata only; they are not checked out.\n"
                 "Slash commands: /status, /queue, /build, /cancel, /cancelall, "
                 "/pause, /resume, /retry, /help."
             )
@@ -814,7 +784,8 @@ class WebhookHandler(BaseHTTPRequestHandler):
             return
 
         actions = {
-            "build_latest": self.server.build_worker.build_latest,
+            "build_local": self.server.build_worker.build_local,
+            "build_latest": self.server.build_worker.build_local,
             "pause": self.server.build_worker.pause,
             "resume": self.server.build_worker.resume,
             "cancel_waiting": self.server.build_worker.cancel_waiting,

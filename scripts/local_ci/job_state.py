@@ -94,15 +94,6 @@ def enqueue_job(
             for job in jobs:
                 if job.get("callback_key") == callback_key:
                     return dict(job), False
-        if source == "push":
-            for job in reversed(jobs):
-                if job.get("commit") == commit and job.get("status") in {
-                    "waiting",
-                    "running",
-                    "succeeded",
-                }:
-                    return dict(job), False
-
         job_id = uuid.uuid4().hex[:8]
         job = {
             "id": job_id,
