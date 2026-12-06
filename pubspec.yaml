@@ -35,10 +35,8 @@ dependencies:
   http: ^1.1.0
   package_info_plus: ^10.2.2
   uuid: ^4.1.0
-  telephony: ^0.2.0
   device_info_plus: ^13.3.0
   shelf: ^1.4.1
-  camera: ^0.10.5+9
   
   
 dev_dependencies:
@@ -50,7 +48,7 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: false
-  image_path: "images/unnamed.png"
+  image_path: "images/icon.png"
 
 flutter:
   uses-material-design: true
@@ -76,7 +74,7 @@ flutter:
     - images/Awash.png
     - images/ethio-logo.png
     - images/christmas.png
-    - images/unnamed.png
+    - images/icon.png
     - images/Test.jpg
     - images/home_icon.png
     - images/payment_icon.png
@@ -111,3 +109,4 @@ flutter:
     - images/login_back.png
     - images/payment.png
     - images/account.png
+    - images/balance_star.png

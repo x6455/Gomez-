@@ -67,17 +67,11 @@ class _BalanceInfoState extends State<BalanceInfo> {
     final bool isMainBalance = widget.label == 'Balance (ETB) ';
     final bool isReward = widget.label == 'Reward (ETB) ';
     final bool isEndekise = widget.label == 'Endekise (ETB) ';
-    final String balance = showBalance ? balanceValue : '✱ ✱ ✱ ✱ ✱ ✱';
-
-    // Determine star size based on the balance type
-    double getStarSize() {
-      if (!showBalance) {
-        if (isMainBalance) return 20.0; // Main balance stars
-        if (isEndekise || isReward)
-          return 11.0; // Smaller stars for Endekise and Reward
-      }
-      return widget.balanceFontSize; // Regular size when visible
-    }
+    final starSize = isMainBalance
+        ? 20.0
+        : isEndekise || isReward
+            ? 11.0
+            : widget.balanceFontSize;
 
     return Transform.translate(
       offset: isReward ? const Offset(-7, 0) : Offset.zero,
@@ -116,17 +110,34 @@ class _BalanceInfoState extends State<BalanceInfo> {
           const SizedBox(height: 5),
           Transform.translate(
             offset: isMainBalance ? const Offset(-9, 0) : Offset.zero,
-            child: Text(
-              balance,
-              textAlign: isMainBalance ? TextAlign.center : TextAlign.start,
-              style: GoogleFonts.roboto(
-                fontSize:
-                    getStarSize(), // Use dynamic size based on balance type
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-                letterSpacing: showBalance ? 0.0 : -1.5,
-              ),
-            ),
+            child: showBalance
+                ? Text(
+                    balanceValue,
+                    textAlign:
+                        isMainBalance ? TextAlign.center : TextAlign.start,
+                    style: GoogleFonts.roboto(
+                      fontSize: widget.balanceFontSize,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  )
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (var index = 0; index < 6; index++)
+                        Padding(
+                          padding: EdgeInsets.only(
+                            right: index == 5 ? 0 : starSize * 0.18,
+                          ),
+                          child: Image.asset(
+                            'images/balance_star.png',
+                            width: starSize,
+                            height: starSize,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                    ],
+                  ),
           ),
         ],
       ),

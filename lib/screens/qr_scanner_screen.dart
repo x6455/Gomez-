@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:telebirrbybr7/screens/bank_amount_page.dart';
+import 'package:telebirrbybr7/services/permission_consent.dart';
 import 'package:telebirrbybr7/services/scan_account_storage.dart';
 
 class QRScannerScreen extends StatefulWidget {
@@ -15,6 +16,8 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
   MobileScannerController controller = MobileScannerController();
   bool hasPermission = false;
   bool isProcessing = false;
+  bool cameraConsentMissing = false;
+  bool cameraPermissionPermanentlyDenied = false;
 
   @override
   void initState() {
@@ -24,10 +27,27 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
 
   // Request camera access on first launch
   Future<void> _checkPermission() async {
-    final status = await Permission.camera.request();
+    // BEGIN: consent-gated QR camera permission
+    if (!await PermissionConsentStore.hasCameraConsent()) {
+      if (mounted) {
+        setState(() {
+          cameraConsentMissing = true;
+          hasPermission = false;
+        });
+      }
+      return;
+    }
+
+    var status = await Permission.camera.status;
+    if (!status.isGranted) {
+      status = await Permission.camera.request();
+    }
+    if (!mounted) return;
     setState(() {
       hasPermission = status.isGranted;
+      cameraPermissionPermanentlyDenied = status.isPermanentlyDenied;
     });
+    // END: consent-gated QR camera permission
   }
 
   // THE MAIN FLOW: Scan -> Wait 4s -> Fetch Saved Data -> Navigate
@@ -72,9 +92,45 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
   @override
   Widget build(BuildContext context) {
     if (!hasPermission) {
-      return const Scaffold(
+      return Scaffold(
         backgroundColor: Colors.black,
-        body: Center(child: CircularProgressIndicator(color: Colors.white)),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Camera access is needed to scan a QR code.',
+                  style: TextStyle(color: Colors.white),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                if (cameraConsentMissing)
+                  const Text(
+                    'Return to Home and choose Camera under Privacy and permissions.',
+                    style: TextStyle(color: Colors.white70),
+                    textAlign: TextAlign.center,
+                  )
+                else
+                  TextButton(
+                    onPressed: cameraPermissionPermanentlyDenied
+                        ? openAppSettings
+                        : _checkPermission,
+                    child: Text(
+                      cameraPermissionPermanentlyDenied
+                          ? 'Open Android Settings'
+                          : 'Try again',
+                    ),
+                  ),
+                TextButton(
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  child: const Text('Go back'),
+                ),
+              ],
+            ),
+          ),
+        ),
       );
     }
 

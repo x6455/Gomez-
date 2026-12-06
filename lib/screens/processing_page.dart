@@ -58,7 +58,6 @@ class _ProcessingPageState extends State<ProcessingPage> {
 
   @override
   Widget build(BuildContext context) {
-    final Color primaryGreen = const Color(0xFF8DC73F);
     final Color processingCustomColor = const Color(0xFF00B578);
 
     return Scaffold(
@@ -95,30 +94,6 @@ class _ProcessingPageState extends State<ProcessingPage> {
             const Divider(indent: 30, endIndent: 30, color: Color(0xFFEEEEEE)),
 
             const Spacer(),
-
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 40),
-              child: SizedBox(
-                width: 200,
-                height: 40,
-                child: ElevatedButton(
-                  onPressed: () {},
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryGreen,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
-                    elevation: 2,
-                  ),
-                  child: const Text(
-                    "Finished",
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.normal),
-                  ),
-                ),
-              ),
-            ),
           ],
         ),
       ),

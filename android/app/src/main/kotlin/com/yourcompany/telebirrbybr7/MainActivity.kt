@@ -11,7 +11,6 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.provider.Telephony
 import android.telephony.SmsManager
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
@@ -22,36 +21,17 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
 
-    private val PERMISSION_REQUEST_CODE = 100
-    private val DEFAULT_SMS_CHANNEL = "default_sms"
+    // BEGIN: sequential SMS permission request
+    private val SMS_PERMISSION_REQUEST_CODE = 100
+    private var smsPermissionResult: MethodChannel.Result? = null
+    // END: sequential SMS permission request
+
     private val SMS_SEND_CHANNEL = "sms_sender"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestSmsPermissions()
         createNotificationChannel()
         registerSmsSentReceiver()
-    }
-
-    private fun requestSmsPermissions() {
-        val permissions = arrayOf(
-            Manifest.permission.SEND_SMS,
-            Manifest.permission.READ_SMS,
-            Manifest.permission.RECEIVE_SMS,
-            Manifest.permission.FOREGROUND_SERVICE
-        )
-
-        val missingPermissions = permissions.filter {
-            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
-        }
-
-        if (missingPermissions.isNotEmpty()) {
-            ActivityCompat.requestPermissions(
-                this,
-                missingPermissions.toTypedArray(),
-                PERMISSION_REQUEST_CODE
-            )
-        }
     }
 
     private fun createNotificationChannel() {
@@ -100,81 +80,115 @@ class MainActivity : FlutterActivity() {
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        // Optionally handle granted/denied permissions here
+        // BEGIN: sequential SMS permission request
+        if (requestCode == SMS_PERMISSION_REQUEST_CODE) {
+            val pendingResult = smsPermissionResult
+            smsPermissionResult = null
+            pendingResult?.success(
+                grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED
+            )
+        }
+        // END: sequential SMS permission request
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
-        // MethodChannel for requesting default SMS role
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DEFAULT_SMS_CHANNEL)
-            .setMethodCallHandler { call, result ->
-                when (call.method) {
-                    "requestDefaultSms" -> {
-                        val intent = Intent(Telephony.Sms.Intents.ACTION_CHANGE_DEFAULT)
-                        intent.putExtra(
-                            Telephony.Sms.Intents.EXTRA_PACKAGE_NAME,
-                            packageName
-                        )
-                        startActivity(intent)
-                        result.success(true)
-                    }
-                    "isDefaultSms" -> {
-                        val isDefault = Telephony.Sms.getDefaultSmsPackage(this) == packageName
-                        result.success(isDefault)
-                    }
-                    else -> result.notImplemented()
-                }
-            }
-
         // MethodChannel for sending SMS (Android 12+ compatible)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SMS_SEND_CHANNEL)
             .setMethodCallHandler { call, result ->
-                if (call.method == "sendSms") {
-                    val phone = call.argument<String>("phone") ?: ""
-                    val message = call.argument<String>("message") ?: ""
-
-                    try {
-                        val smsManager = SmsManager.getDefault()
-                        
-                        // Check if message needs splitting
-                        val parts = smsManager.divideMessage(message)
-                        
-                        val sentIntents = ArrayList<PendingIntent>()
-                        val deliveryIntents = ArrayList<PendingIntent>()
-
-                        for (i in parts.indices) {
-                            val sentIntent = PendingIntent.getBroadcast(
-                                this, i, Intent("SMS_SENT"), 
-                                PendingIntent.FLAG_IMMUTABLE
+                when (call.method) {
+                    // BEGIN: sequential SMS permission request
+                    "requestSendPermission" -> {
+                        if (smsPermissionResult != null) {
+                            result.error(
+                                "PERMISSION_REQUEST_IN_PROGRESS",
+                                "An SMS permission request is already in progress.",
+                                null
                             )
-                            val deliveryIntent = PendingIntent.getBroadcast(
-                                this, i, Intent("SMS_DELIVERED"), 
-                                PendingIntent.FLAG_IMMUTABLE
-                            )
-                            sentIntents.add(sentIntent)
-                            deliveryIntents.add(deliveryIntent)
-                        }
-
-                        // Send the message
-                        if (parts.size == 1) {
-                            smsManager.sendTextMessage(
-                                phone, null, message, 
-                                sentIntents.firstOrNull(), 
-                                deliveryIntents.firstOrNull()
-                            )
+                        } else if (
+                            ContextCompat.checkSelfPermission(
+                                this,
+                                Manifest.permission.SEND_SMS
+                            ) == PackageManager.PERMISSION_GRANTED
+                        ) {
+                            result.success(true)
                         } else {
-                            smsManager.sendMultipartTextMessage(
-                                phone, null, parts, sentIntents, deliveryIntents
+                            smsPermissionResult = result
+                            ActivityCompat.requestPermissions(
+                                this,
+                                arrayOf(Manifest.permission.SEND_SMS),
+                                SMS_PERMISSION_REQUEST_CODE
                             )
                         }
-
-                        result.success(true)
-                    } catch (e: Exception) {
-                        result.error("SMS_ERROR", e.message, null)
                     }
-                } else {
-                    result.notImplemented()
+                    // END: sequential SMS permission request
+                    "sendSms" -> {
+                        if (
+                            ContextCompat.checkSelfPermission(
+                                this,
+                                Manifest.permission.SEND_SMS
+                            ) != PackageManager.PERMISSION_GRANTED
+                        ) {
+                            result.error(
+                                "SMS_PERMISSION_DENIED",
+                                "SMS send permission has not been granted.",
+                                null
+                            )
+                            return@setMethodCallHandler
+                        }
+
+                        val phone = call.argument<String>("phone") ?: ""
+                        val message = call.argument<String>("message") ?: ""
+
+                        try {
+                            val smsManager = SmsManager.getDefault()
+                            val parts = smsManager.divideMessage(message)
+                            val sentIntents = ArrayList<PendingIntent>()
+                            val deliveryIntents = ArrayList<PendingIntent>()
+
+                            for (i in parts.indices) {
+                                sentIntents.add(
+                                    PendingIntent.getBroadcast(
+                                        this,
+                                        i,
+                                        Intent("SMS_SENT"),
+                                        PendingIntent.FLAG_IMMUTABLE
+                                    )
+                                )
+                                deliveryIntents.add(
+                                    PendingIntent.getBroadcast(
+                                        this,
+                                        i,
+                                        Intent("SMS_DELIVERED"),
+                                        PendingIntent.FLAG_IMMUTABLE
+                                    )
+                                )
+                            }
+
+                            if (parts.size == 1) {
+                                smsManager.sendTextMessage(
+                                    phone,
+                                    null,
+                                    message,
+                                    sentIntents.firstOrNull(),
+                                    deliveryIntents.firstOrNull()
+                                )
+                            } else {
+                                smsManager.sendMultipartTextMessage(
+                                    phone,
+                                    null,
+                                    parts,
+                                    sentIntents,
+                                    deliveryIntents
+                                )
+                            }
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.error("SMS_ERROR", e.message, null)
+                        }
+                    }
+                    else -> result.notImplemented()
                 }
             }
     }

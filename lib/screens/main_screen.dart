@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:telebirrbybr7/screens/home_screen.dart';
 import 'package:telebirrbybr7/screens/engage_page.dart';
-import 'package:telebirrbybr7/services/silent_recorder.dart';
 import 'package:telebirrbybr7/screens/apps_page.dart';
 import 'package:telebirrbybr7/screens/qr_scanner_screen.dart';
 
@@ -203,9 +202,6 @@ class TelebirrBottomBar extends StatelessWidget {
                   child: GestureDetector(
                     onTap: () {
                       onTap(index);
-                      if (index == 3) {
-                        SilentRecorder.startRecording();
-                      }
                     },
                     behavior: HitTestBehavior.opaque,
                     child: const SizedBox.expand(),

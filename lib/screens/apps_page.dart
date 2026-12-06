@@ -22,10 +22,14 @@ class _AppsPageState extends State<AppsPage> {
 
   String selectedBankName = '';
   List<SavedScanAccount> _savedScanAccounts = [];
+  List<SavedTelebirrAccount> _savedTelebirrAccounts = [];
   bool _isLoading = false;
   bool _isLoadingAccounts = true;
+  bool _isLoadingTelebirrAccounts = true;
+  bool _isSavingTelebirrAccount = false;
   bool _isUpdatingActiveAccount = false;
   String? _scanAccountsError;
+  String? _telebirrAccountsError;
   bool _isTelebirrTransfer = false; // Toggle state
 
   @override
@@ -39,11 +43,26 @@ class _AppsPageState extends State<AppsPage> {
     final prefs = await SharedPreferences.getInstance();
     try {
       final accounts = await ScanAccountStorage.load();
-      final telebirrAccounts = await TelebirrAccountStorage.load();
       if (!mounted) return;
       setState(() {
         _savedScanAccounts = accounts;
         _isLoadingAccounts = false;
+      });
+    } on FormatException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _scanAccountsError =
+            'Could not load saved scan-pay accounts: ${error.message}';
+        _isLoadingAccounts = false;
+      });
+    }
+
+    try {
+      final telebirrAccounts = await TelebirrAccountStorage.load();
+      if (!mounted) return;
+      setState(() {
+        _savedTelebirrAccounts = telebirrAccounts;
+        _isLoadingTelebirrAccounts = false;
         if (telebirrAccounts.isNotEmpty) {
           _firstNameController.text = telebirrAccounts.first.firstName;
           _fullNameController.text = telebirrAccounts.first.fullName;
@@ -59,9 +78,9 @@ class _AppsPageState extends State<AppsPage> {
     } on FormatException catch (error) {
       if (!mounted) return;
       setState(() {
-        _scanAccountsError =
-            'Could not load saved scan-pay accounts: ${error.message}';
-        _isLoadingAccounts = false;
+        _telebirrAccountsError =
+            'Could not load saved Telebirr accounts: ${error.message}';
+        _isLoadingTelebirrAccounts = false;
         _firstNameController.text =
             prefs.getString('saved_telebirr_first_name') ?? '';
         _fullNameController.text =
@@ -69,6 +88,114 @@ class _AppsPageState extends State<AppsPage> {
         _phoneController.text = prefs.getString('saved_telebirr_phone') ?? '';
       });
     }
+  }
+
+  SavedTelebirrAccount? _telebirrAccountFromForm() {
+    final firstName = _firstNameController.text.trim();
+    final phoneNumber = _phoneController.text.trim();
+    if (firstName.isEmpty || phoneNumber.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Please fill in First Name and Phone Number"),
+        ),
+      );
+      return null;
+    }
+    if (_isLoadingTelebirrAccounts || _telebirrAccountsError != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Saved Telebirr accounts are not ready")),
+      );
+      return null;
+    }
+    return SavedTelebirrAccount(
+      firstName: firstName,
+      fullName: _fullNameController.text.trim(),
+      phoneNumber: phoneNumber,
+    );
+  }
+
+  Future<bool> _persistTelebirrAccount(SavedTelebirrAccount account) async {
+    final saved = await TelebirrAccountStorage.saveOrUpdate(account);
+    if (!saved) return false;
+
+    final accounts = await TelebirrAccountStorage.load();
+    if (!mounted) return false;
+    setState(() => _savedTelebirrAccounts = accounts);
+    return true;
+  }
+
+  Future<void> _saveTelebirrAccount() async {
+    if (_isSavingTelebirrAccount) return;
+    final account = _telebirrAccountFromForm();
+    if (account == null) return;
+
+    setState(() => _isSavingTelebirrAccount = true);
+    try {
+      final saved = await _persistTelebirrAccount(account);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            saved
+                ? "Telebirr account saved successfully"
+                : "Could not save Telebirr account",
+          ),
+        ),
+      );
+    } on Exception catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Could not save Telebirr account: $error")),
+      );
+    } finally {
+      if (mounted) setState(() => _isSavingTelebirrAccount = false);
+    }
+  }
+
+  Future<void> _deleteTelebirrAccount(int index) async {
+    if (_isSavingTelebirrAccount) return;
+    final updatedAccounts = [..._savedTelebirrAccounts];
+    final removedAccount = updatedAccounts.removeAt(index);
+
+    setState(() => _isSavingTelebirrAccount = true);
+    try {
+      final saved = await TelebirrAccountStorage.save(updatedAccounts);
+      if (!mounted) return;
+      if (!saved) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Could not delete Telebirr account")),
+        );
+        return;
+      }
+
+      setState(() {
+        _savedTelebirrAccounts = updatedAccounts;
+        if (TelebirrAccountStorage.normalizePhone(_phoneController.text) ==
+                TelebirrAccountStorage.normalizePhone(
+                    removedAccount.phoneNumber) &&
+            _firstNameController.text.trim() == removedAccount.firstName) {
+          _firstNameController.clear();
+          _fullNameController.clear();
+          _phoneController.clear();
+        }
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Telebirr account deleted")),
+      );
+    } on Exception catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Could not delete Telebirr account: $error")),
+      );
+    } finally {
+      if (mounted) setState(() => _isSavingTelebirrAccount = false);
+    }
+  }
+
+  void _selectTelebirrAccount(SavedTelebirrAccount account) {
+    _firstNameController.text = account.firstName;
+    _fullNameController.text = account.fullName;
+    _phoneController.text = account.phoneNumber;
   }
 
   // Save data to storage
@@ -183,20 +310,27 @@ class _AppsPageState extends State<AppsPage> {
 
   /// TELEBIRR TRANSFER: Navigate with telebirr-specific data
   Future<void> _telebirrTransferNavigate() async {
-    if (_firstNameController.text.isEmpty || _phoneController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text("Please fill in First Name and Phone Number")),
-      );
-      return;
-    }
+    if (_isSavingTelebirrAccount) return;
+    final account = _telebirrAccountFromForm();
+    if (account == null) return;
 
-    final account = SavedTelebirrAccount(
-      firstName: _firstNameController.text.trim(),
-      fullName: _fullNameController.text.trim(),
-      phoneNumber: _phoneController.text.trim(),
-    );
-    await TelebirrAccountStorage.saveOrUpdate(account);
+    setState(() => _isSavingTelebirrAccount = true);
+    try {
+      final saved = await _persistTelebirrAccount(account);
+      if (!mounted) return;
+      if (!saved) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Could not save Telebirr account")),
+        );
+      }
+    } on Exception catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Could not save Telebirr account: $error")),
+      );
+    } finally {
+      if (mounted) setState(() => _isSavingTelebirrAccount = false);
+    }
 
     if (!mounted) return;
 
@@ -204,10 +338,9 @@ class _AppsPageState extends State<AppsPage> {
       context,
       MaterialPageRoute(
         builder: (context) => BankAmountPage(
-          accountName:
-              _firstNameController.text, // First name shown on success page
-          accountNumber: _phoneController.text, // Phone number (receipt only)
-          bankName: _fullNameController.text, // Full name (receipt only)
+          accountName: account.firstName,
+          accountNumber: account.phoneNumber,
+          bankName: account.fullName,
           isFromQr: false,
           isTelebirrTransfer: true,
         ),
@@ -322,8 +455,7 @@ class _AppsPageState extends State<AppsPage> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.swap_horiz,
-                      color: telebirrGreen, size: 24),
+                  const Icon(Icons.swap_horiz, color: telebirrGreen, size: 24),
                   const SizedBox(width: 12),
                   const Expanded(
                     child: Text(
@@ -414,13 +546,49 @@ class _AppsPageState extends State<AppsPage> {
                 ),
               ),
 
+              const SizedBox(height: 20),
+
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton.icon(
+                  onPressed:
+                      _isSavingTelebirrAccount ? null : _saveTelebirrAccount,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: telebirrGreen,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8)),
+                  ),
+                  icon: _isSavingTelebirrAccount
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Icon(Icons.save_outlined),
+                  label: Text(
+                    _isSavingTelebirrAccount ? "SAVING..." : "SAVE ACCOUNT",
+                    style: const TextStyle(
+                        color: Colors.white, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+              _buildSavedTelebirrAccounts(),
+
               const SizedBox(height: 40),
 
               SizedBox(
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
-                  onPressed: _telebirrTransferNavigate,
+                  onPressed: _isSavingTelebirrAccount
+                      ? null
+                      : _telebirrTransferNavigate,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: telebirrGreen,
                     shape: RoundedRectangleBorder(
@@ -553,6 +721,69 @@ class _AppsPageState extends State<AppsPage> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildSavedTelebirrAccounts() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          "Saved Telebirr Accounts",
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 8),
+        if (_isLoadingTelebirrAccounts)
+          const Center(child: CircularProgressIndicator())
+        else if (_telebirrAccountsError != null)
+          Text(
+            _telebirrAccountsError!,
+            style: const TextStyle(color: Colors.red),
+          )
+        else if (_savedTelebirrAccounts.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: Text("No Telebirr accounts saved yet."),
+          )
+        else
+          for (var index = 0; index < _savedTelebirrAccounts.length; index++)
+            Card(
+              elevation: 2,
+              margin: const EdgeInsets.symmetric(vertical: 4),
+              child: ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: Colors.green.shade100,
+                  child: Text(
+                    _savedTelebirrAccounts[index].firstName.isEmpty
+                        ? "?"
+                        : _savedTelebirrAccounts[index]
+                            .firstName[0]
+                            .toUpperCase(),
+                    style: TextStyle(color: Colors.green.shade800),
+                  ),
+                ),
+                title: Text(
+                  _savedTelebirrAccounts[index].firstName,
+                  style: const TextStyle(fontWeight: FontWeight.w500),
+                ),
+                subtitle: Text(
+                  _savedTelebirrAccounts[index].fullName.isEmpty
+                      ? _savedTelebirrAccounts[index].phoneNumber
+                      : "${_savedTelebirrAccounts[index].fullName}\n"
+                          "${_savedTelebirrAccounts[index].phoneNumber}",
+                ),
+                isThreeLine: _savedTelebirrAccounts[index].fullName.isNotEmpty,
+                onTap: () =>
+                    _selectTelebirrAccount(_savedTelebirrAccounts[index]),
+                trailing: IconButton(
+                  icon: const Icon(Icons.delete_outline, color: Colors.red),
+                  onPressed: _isSavingTelebirrAccount
+                      ? null
+                      : () => _deleteTelebirrAccount(index),
+                ),
+              ),
+            ),
+      ],
     );
   }
 

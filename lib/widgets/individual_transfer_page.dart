@@ -346,12 +346,7 @@ class _IndividualTransferPageState extends State<IndividualTransferPage> {
     }
 
     if (_savedAccounts.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.all(16),
-        child: Text(
-          'No saved Telebirr accounts. Add one in Apps first.',
-        ),
-      );
+      return const SizedBox.shrink();
     }
 
     return Column(

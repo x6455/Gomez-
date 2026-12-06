@@ -3,9 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:marquee/marquee.dart';
 import 'package:telebirrbybr7/constants.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:telebirrbybr7/screens/sms_sender.dart';
+import 'package:telebirrbybr7/services/permission_consent.dart';
 import 'package:telebirrbybr7/widgets/balance_info.dart';
 import 'package:telebirrbybr7/widgets/grid_content.dart';
 import 'package:telebirrbybr7/widgets/notification_area.dart';
+import 'package:telebirrbybr7/widgets/permission_setup_dialog.dart';
 import 'package:telebirrbybr7/widgets/transaction%20detail.dart';
 import 'package:telebirrbybr7/widgets/user_introduction.dart';
 
@@ -18,6 +22,96 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
+  // BEGIN: first-run permission setup
+  bool _permissionSetupOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _showPermissionSetupIfNeeded();
+    });
+  }
+
+  Future<void> _showPermissionSetupIfNeeded() async {
+    if (await PermissionConsentStore.hasSeenSetupPrompt() || !mounted) return;
+    await _showPermissionSetup(firstRun: true);
+  }
+
+  Future<void> _showPermissionSetup({bool firstRun = false}) async {
+    if (_permissionSetupOpen) return;
+    _permissionSetupOpen = true;
+
+    try {
+      final smsConsent = await PermissionConsentStore.hasSmsConsent();
+      final cameraConsent = await PermissionConsentStore.hasCameraConsent();
+      if (!mounted) return;
+
+      final choices = await showDialog<PermissionSetupChoices>(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => PermissionSetupDialog(
+          initialSmsConsent: smsConsent,
+          initialCameraConsent: cameraConsent,
+        ),
+      );
+
+      if (firstRun) {
+        await PermissionConsentStore.markSetupPromptShown();
+      }
+      if (choices == null) return;
+
+      await PermissionConsentStore.saveConsents(
+        sms: choices.sms,
+        camera: choices.camera,
+      );
+      await _requestSelectedPermissions(choices);
+    } finally {
+      _permissionSetupOpen = false;
+    }
+  }
+
+  Future<void> _requestSelectedPermissions(
+    PermissionSetupChoices choices,
+  ) async {
+    final failedPermissions = <String>[];
+
+    if (choices.sms) {
+      try {
+        if (!await SmsSender.requestSendPermission()) {
+          failedPermissions.add('SMS');
+        }
+      } on PlatformException catch (error) {
+        failedPermissions.add('SMS (${error.message ?? 'request failed'})');
+      }
+    }
+
+    if (choices.camera) {
+      try {
+        var status = await Permission.camera.status;
+        if (!status.isGranted) {
+          status = await Permission.camera.request();
+        }
+        if (!status.isGranted) {
+          failedPermissions.add('Camera');
+        }
+      } on PlatformException catch (error) {
+        failedPermissions.add('Camera (${error.message ?? 'request failed'})');
+      }
+    }
+
+    if (mounted && failedPermissions.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '${failedPermissions.join(' and ')} permission was not granted. '
+            'You can manage it in Android Settings.',
+          ),
+        ),
+      );
+    }
+  }
+  // END: first-run permission setup
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +126,15 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         backgroundColor: Colors.white,
         elevation: 0, // Optional: flattens the bar for a cleaner look
+        // BEGIN: first-run permission setup entry point
+        actions: [
+          IconButton(
+            tooltip: 'Privacy and permissions',
+            icon: const Icon(Icons.shield_outlined),
+            onPressed: () => _showPermissionSetup(),
+          ),
+        ],
+        // END: first-run permission setup entry point
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
