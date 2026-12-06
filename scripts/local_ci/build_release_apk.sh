@@ -81,9 +81,16 @@ set_stage "Resolving Flutter dependencies"
 set_stage "Building release APK"
 /home/ubuntu/flutter/bin/flutter build apk --release --target-platform=android-arm64
 
+set_stage "Validating ARM64 release APK"
 apk="$repository/build/app/outputs/flutter-apk/app-release.apk"
 if [[ ! -s "$apk" ]]; then
   echo "Release APK was not created: $apk" >&2
+  exit 1
+fi
+
+native_abis="$(unzip -Z1 "$apk" | awk -F/ '$1 == "lib" && NF >= 3 && $3 ~ /\.so$/ { print $2 }' | sort -u)"
+if [[ "$native_abis" != "arm64-v8a" ]]; then
+  echo "Expected only arm64-v8a native libraries, found: ${native_abis:-none}" >&2
   exit 1
 fi
 
@@ -97,6 +104,7 @@ while [[ -e "$output" ]]; do
 done
 
 install -m 0644 "$apk" "$output"
+output_size="$(stat -c '%s' "$output")"
 finish_job succeeded "Build complete" "$output"
 echo "Built VPS working tree at $local_head"
-echo "Release APK saved to $output"
+echo "Compressed ARM64 release APK saved to $output ($output_size bytes)"
